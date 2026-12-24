@@ -1,4 +1,5 @@
-<ng-content *ngIf="isUserEstimated; else loading"></ng-content>
-<ng-template #loading>
+@if (isUserEstimated) {
+    <ng-content></ng-content>
+} @else {
     <app-loader></app-loader>
-</ng-template>
+}

@@ -49,7 +49,7 @@ export class SearchInputComponent implements OnDestroy {
         this._manageInputState();
     }
 
-    @HostListener('document:keydown.escape', ['$event'])
+    @HostListener('document:keydown.escape')
     closeOptions(): void {
         this._isActive = false || this.formControl.value.length > 0;
         this._manageInputState();

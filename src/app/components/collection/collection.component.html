@@ -1,101 +1,118 @@
-<div class="footer under-navbar-container" *ngIf="collection && username; else loader">
-    <div class="collection-container dissolve-animation-enter">
-        <div>
-            <!-- <span class="collection-public-mark">{{ collection.isPublic ? 'Public' : 'Private' }}</span> -->
-            <h1 class="collection-title">{{ collection.name }}</h1>
-            <p class="collection-description">{{ collection.description }}</p>
-            <div class="collection-information">
-                <p>
-                    <span class="collection-information-bold">{{ authorText }}: </span>{{ username }}
-                </p>
-                <p>
-                    <span class="collection-information-bold">{{ flashcardsText }}:</span> {{ collection.flashcards.length }}
-                </p>
-            </div>
-        </div>
-        <div class="collection-body-controls">
-            <div class="collection-body-primary-controls">
-                <button
-                    [disabled]="collection.flashcards.length === 0 || (areAllFlashcardsMarked && !showMarked)"
-                    class="round-button"
-                    (click)="playCollection(collectionDisplay)">
-                    <img src="./assets/play.svg" class="user-icon inverted-black-icon" />
-                </button>
-                <button
-                    class="empty-button round-button"
-                    (click)="
-                        collection.type == 'definition' ? openModal(definitionFlashcardForm) : openModal(translationFlashcardForm)
-                    "
-                    *ngIf="isUserOwner">
-                    <img class="primary-color-icon" src="./assets/add-circle.svg" />
-                </button>
-                <button class="empty-button round-button" (click)="flip()" [disabled]="noFlashcardsOnScreen">
-                    <img
-                        [ngClass]="{ 'grayed-icon': noFlashcardsOnScreen, 'primary-color-icon': !noFlashcardsOnScreen }"
-                        src="./assets/360.svg" />
-                </button>
-            </div>
-            <div class="collection-body-marked-controls" *ngIf="isUserOwner">
-                <div class="collection-show-marked-container">
-                    <label for="show-marked">
-                        {{ showText }} <img src="./assets/check.svg" class="primary-color-icon-bordered collection-marked-icon" />
-                    </label>
-                    <input type="checkbox" name="show-marked" id="show-marked" [(ngModel)]="showMarked" />
+@if (collection && username) {
+    <div class="footer under-navbar-container">
+        <div class="collection-container dissolve-animation-enter">
+            <div>
+                <!-- <span class="collection-public-mark">{{ collection.isPublic ? 'Public' : 'Private' }}</span> -->
+                <h1 class="collection-title">{{ collection.name }}</h1>
+                <p class="collection-description">{{ collection.description }}</p>
+                <div class="collection-information">
+                    <p>
+                        <span class="collection-information-bold">{{ authorText }}: </span>{{ username }}
+                    </p>
+                    <p>
+                        <span class="collection-information-bold">{{ flashcardsText }}:</span> {{ collection.flashcards.length }}
+                    </p>
                 </div>
-                <button
-                    class="empty-button collection-clear-all-marked-button"
-                    (click)="clearAllMarked()"
-                    [disabled]="!areAnyFlashcardsMakred">
-                    {{ removeAllMarked }}
-                    <img src="./assets/check.svg" class="primary-color-icon-bordered collection-marked-icon" />
-                </button>
             </div>
-            <div class="collection-body-secondary-controls">
-                <app-search-input class="search-input" (searchTerm)="filter($event)"></app-search-input>
-                <app-dropdown-menu [properties]="sortDropdownProperties" (optionClicked)="sort($event)"></app-dropdown-menu>
+            <div class="collection-body-controls">
+                <div class="collection-body-primary-controls">
+                    <button
+                        [disabled]="collection.flashcards.length === 0 || (areAllFlashcardsMarked && !showMarked)"
+                        class="round-button"
+                        (click)="playCollection(collectionDisplay)">
+                        <img src="./assets/play.svg" class="user-icon inverted-black-icon" />
+                    </button>
+                    @if (isUserOwner) {
+                        <button
+                            class="empty-button round-button"
+                            (click)="
+                                collection.type == 'definition'
+                                    ? openModal(definitionFlashcardForm)
+                                    : openModal(translationFlashcardForm)
+                            ">
+                            <img class="primary-color-icon" src="./assets/add-circle.svg" />
+                        </button>
+                    }
+                    <button class="empty-button round-button" (click)="flip()" [disabled]="noFlashcardsOnScreen">
+                        <img
+                            [ngClass]="{ 'grayed-icon': noFlashcardsOnScreen, 'primary-color-icon': !noFlashcardsOnScreen }"
+                            src="./assets/360.svg" />
+                    </button>
+                </div>
+                @if (isUserOwner) {
+                    <div class="collection-body-marked-controls">
+                        <div class="collection-show-marked-container">
+                            <label for="show-marked">
+                                {{ showText }}
+                                <img src="./assets/check.svg" class="primary-color-icon-bordered collection-marked-icon" />
+                            </label>
+                            <input type="checkbox" name="show-marked" id="show-marked" [(ngModel)]="showMarked" />
+                        </div>
+                        <button
+                            class="empty-button collection-clear-all-marked-button"
+                            (click)="clearAllMarked()"
+                            [disabled]="!areAnyFlashcardsMakred">
+                            {{ removeAllMarked }}
+                            <img src="./assets/check.svg" class="primary-color-icon-bordered collection-marked-icon" />
+                        </button>
+                    </div>
+                }
+                <div class="collection-body-secondary-controls">
+                    <app-search-input class="search-input" (searchTerm)="filter($event)"></app-search-input>
+                    <app-dropdown-menu [properties]="sortDropdownProperties" (optionClicked)="sort($event)"></app-dropdown-menu>
+                </div>
             </div>
+            @if (collection.flashcards.length > 0 && (!areAllFlashcardsMarked || showMarked)) {
+                <div class="collection-body">
+                    @for (
+                        flashcardWithFlipState of flashcardsWithFlipState;
+                        track trackBy(index, flashcardWithFlipState);
+                        let index = $index
+                    ) {
+                        @if (index < limit) {
+                            <app-flashcard-preview
+                                class="slide-from-left-and-scale-enter"
+                                [style.animation-delay]="getFlashcardDelay(index) + 's'"
+                                [flashcardWithFlipState]="flashcardWithFlipState"
+                                [collectionId]="collectionId"
+                                [isUserOwner]="isUserOwner"
+                                (flashcardFlipped)="correctFlipState()"
+                                (flashcardMarked)="toggleFlashcardMark($event)"></app-flashcard-preview>
+                        }
+                    }
+                </div>
+            } @else {
+                @if (collection!.flashcards.length === 0) {
+                    <div style="flex: 1; display: flex; justify-content: center; align-items: center; width: 100%">
+                        🌵 {{ emptyCollectionMessage }} 🌵
+                    </div>
+                }
+                @if (collection!.flashcards.length > 0 && areAllFlashcardsMarked && !showMarked) {
+                    <div
+                        style="
+                            flex: 1;
+                            flex-direction: column;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            width: 100%;
+                        ">
+                        <p>👏 {{ allMarkedMessage }} 👏</p>
+                        <button (click)="clearAllMarked()">
+                            {{ removeAllMarked }}
+                            <img style="height: 20px" src="./assets/check.svg" class="white-icon collection-marked-icon" />
+                        </button>
+                    </div>
+                }
+            }
+            @if (limit < flashcardsWithFlipState.length) {
+                <button class="increase-limit-button white-button" (click)="increaseLimit()">{{ loadMoreText }}</button>
+            }
         </div>
-        <div
-            *ngIf="collection.flashcards.length > 0 && (!areAllFlashcardsMarked || showMarked); else noFlaschards"
-            class="collection-body">
-            <ng-container *ngFor="let flashcardWithFlipState of flashcardsWithFlipState; let index = index; trackBy: trackBy">
-                <ng-container *ngIf="index < limit">
-                    <app-flashcard-preview
-                        class="slide-from-left-and-scale-enter"
-                        [style.animation-delay]="getFlashcardDelay(index) + 's'"
-                        [flashcardWithFlipState]="flashcardWithFlipState"
-                        [collectionId]="collectionId"
-                        [isUserOwner]="isUserOwner"
-                        (flashcardFlipped)="correctFlipState()"
-                        (flashcardMarked)="toggleFlashcardMark($event)"></app-flashcard-preview>
-                </ng-container>
-            </ng-container>
-        </div>
-        <ng-container *ngIf="limit < flashcardsWithFlipState.length">
-            <button class="increase-limit-button white-button" (click)="increaseLimit()">{{ loadMoreText }}</button>
-        </ng-container>
     </div>
-</div>
-
-<ng-template #loader>
+} @else {
     <app-loader></app-loader>
-</ng-template>
-
-<ng-template #noFlaschards>
-    <div
-        style="flex: 1; display: flex; justify-content: center; align-items: center; width: 100%"
-        *ngIf="collection!.flashcards.length === 0">
-        🌵 {{ emptyCollectionMessage }} 🌵
-    </div>
-    <div
-        style="flex: 1; flex-direction: column; display: flex; justify-content: center; align-items: center; width: 100%"
-        *ngIf="collection!.flashcards.length > 0 && areAllFlashcardsMarked && !showMarked">
-        <p>👏 {{ allMarkedMessage }} 👏</p>
-        <button (click)="clearAllMarked()">
-            {{ removeAllMarked }} <img style="height: 20px" src="./assets/check.svg" class="white-icon collection-marked-icon" />
-        </button>
-    </div>
-</ng-template>
+}
 
 <ng-template #definitionFlashcardForm>
     <app-create-definition-flashcard-form [collectionId]="collectionId"></app-create-definition-flashcard-form>

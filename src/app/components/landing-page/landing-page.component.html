@@ -1,7 +1,7 @@
 <div class="dissolve-animation-enter">
-    <ng-container *ngFor="let landingPageComponent of landingPageComponents">
-        <ng-container *ngTemplateOutlet="titleAndDescription; context: { $implicit: landingPageComponent }"></ng-container
-    ></ng-container>
+    @for (landingPageComponent of landingPageComponents; track landingPageComponent) {
+        <ng-container *ngTemplateOutlet="titleAndDescription; context: { $implicit: landingPageComponent }"></ng-container>
+    }
 </div>
 
 <ng-template #titleAndDescription let-landingPageComponent>
@@ -11,12 +11,11 @@
         </div>
         <p class="landing-page-section-description observe-intersection">{{ landingPageComponent.description }}</p>
         <div class="landing-page-section-additional-container">
-            <h2
-                class="landing-page-section-additional observe-intersection box-shadow"
-                *ngFor="let additional of landingPageComponent.additional">
-                {{ additional }}
-            </h2>
+            @for (additional of landingPageComponent.additional; track additional) {
+                <h2 class="landing-page-section-additional observe-intersection box-shadow">
+                    {{ additional }}
+                </h2>
+            }
         </div>
     </div>
 </ng-template>
-

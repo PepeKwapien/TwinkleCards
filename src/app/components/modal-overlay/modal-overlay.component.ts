@@ -47,7 +47,7 @@ export class ModalOverlayComponent {
 
     constructor(private _modalService: ModalService, private _languageService: LanguageService) {}
 
-    @HostListener('document:keydown.escape', ['$event'])
+    @HostListener('document:keydown.escape')
     closeOptions(): void {
         this.close();
     }

@@ -1,4 +1,4 @@
-<ng-container *ngIf="collectionGroup !== undefined">
+@if (collectionGroup !== undefined) {
     <button
         class="collection-group-header light-box-shadow empty-button"
         [class]="collectionGroup.color"
@@ -18,28 +18,29 @@
         </div>
     </button>
     <div #collectionsGrid class="collection-grid" [ngClass]="{ 'collection-grid-collapsed': collectionsCollapsed }">
-        <button
-            *ngFor="let collection of collectionGroup.collections; let index = index"
-            class="collection-box existing-collection light-box-shadow empty-button slide-from-left-and-scale-enter"
-            [style.animation-delay]="indexOnScreen * 0.1 + 0.1 * index + 's'"
-            [class]="collectionGroup.color"
-            [routerLink]="'/' + collection.id">
-            <div class="collection-group-action-buttons-container">
-                <button class="empty-button">
-                    <img
-                        src="./assets/edit.svg"
-                        (click)="openEditCollectionModal($event, collection, editCollectionForm)"
-                        class="grayed-icon-hover" />
-                </button>
-                <button class="empty-button">
-                    <img
-                        src="./assets/delete.svg"
-                        (click)="confirmCollectionDelete($event, collection)"
-                        class="grayed-icon-hover" />
-                </button>
-            </div>
-            {{ collection.name }}
-        </button>
+        @for (collection of collectionGroup.collections; track collection; let index = $index) {
+            <button
+                class="collection-box existing-collection light-box-shadow empty-button slide-from-left-and-scale-enter"
+                [style.animation-delay]="indexOnScreen * 0.1 + 0.1 * index + 's'"
+                [class]="collectionGroup.color"
+                [routerLink]="'/' + collection.id">
+                <div class="collection-group-action-buttons-container">
+                    <button class="empty-button">
+                        <img
+                            src="./assets/edit.svg"
+                            (click)="openEditCollectionModal($event, collection, editCollectionForm)"
+                            class="grayed-icon-hover" />
+                    </button>
+                    <button class="empty-button">
+                        <img
+                            src="./assets/delete.svg"
+                            (click)="confirmCollectionDelete($event, collection)"
+                            class="grayed-icon-hover" />
+                    </button>
+                </div>
+                {{ collection.name }}
+            </button>
+        }
         <button
             class="add-new-collection-box collection-box light-box-shadow empty-button slide-from-left-and-scale-enter"
             [style.animation-delay]="indexOnScreen * 0.1 + 0.1 * collectionGroup.collections.length + 's'"
@@ -47,7 +48,7 @@
             <img class="grayed-icon" src="./assets/add-circle.svg" />
         </button>
     </div>
-</ng-container>
+}
 
 <ng-template #collectionForm><app-create-collection-form></app-create-collection-form> </ng-template>
 

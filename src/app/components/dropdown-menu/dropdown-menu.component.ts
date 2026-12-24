@@ -54,7 +54,7 @@ export class DropdownMenuComponent<T> implements OnInit {
         return element.nativeElement.contains($event.target);
     }
 
-    @HostListener('document:keydown.escape', ['$event'])
+    @HostListener('document:keydown.escape')
     closeOptions(): void {
         this._optionsExpanded = false;
     }

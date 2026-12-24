@@ -4,15 +4,16 @@
         <input id="collection-group-name" type="text" formControlName="name" autocomplete="off" />
         <label for="color">{{ colorText }}:</label>
         <div class="color-radio-button-container">
-            <input
-                *ngFor="let color of colors"
-                type="radio"
-                name="color"
-                [id]="color"
-                [value]="color"
-                [class]="color"
-                (change)="changeColor(color)"
-                formControlName="color" />
+            @for (color of colors; track color) {
+                <input
+                    type="radio"
+                    name="color"
+                    [id]="color"
+                    [value]="color"
+                    [class]="color"
+                    (change)="changeColor(color)"
+                    formControlName="color" />
+            }
         </div>
     </div>
     <button type="submit">
