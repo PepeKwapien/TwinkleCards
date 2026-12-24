@@ -13,6 +13,8 @@ Flashcard web app: Angular 22 (NgModules, zone.js) and Firebase (Google Auth, Fi
 
 ## Commands
 
+Setup and deployment are described in the [project README](../README.md).
+
 | Task | Command |
 | --- | --- |
 | Install | `npm ci` |
@@ -27,7 +29,7 @@ Unit tests need Chrome. The emulators need Java 25 or later. There is no linter 
 ## Rules
 
 1. **Keep development on the emulators.** Development builds use the `demo-twinklecards` project, which exists only locally. Production builds use real user data, so do not sign in or save anything with one unless the user asks.
-2. Never deploy the app or the rules (`npm run deploy`, `ng deploy`, `firebase deploy`) unless the user asks.
+2. Never deploy the app or the rules (`npm run deploy`, `npm run deploy:preview`, `firebase deploy`) unless the user asks.
 3. When you change `firestore.rules`, add cases to `.harness/scripts/rules-test.mjs` and run them.
 4. Stored documents have no version or migration. Before changing their shape, agree with the user how existing data will be handled, and keep old documents readable.
 5. Handle both flashcard types, `definition` and `translation`, in every flashcard feature.

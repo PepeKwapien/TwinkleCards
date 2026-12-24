@@ -64,7 +64,8 @@ Study mode is `FlashcardDisplayComponent`: it shuffles a copy of the cards in a 
 ## Firebase and hosting
 
 - `src/environments/` holds the Firebase config. Production builds use the real project, `twinklecards-3108d`; development builds use the emulators.
-- `firebase.emulators.json` configures the emulators. It is separate from `firebase.json` because the CLI refuses to start them with the `frameworksBackend` hosting setting there.
+- `firebase.json` serves the finished build from `dist/twinkle-cards/browser`. All paths fall back to `index.html`, which share links rely on. Do not switch hosting to `frameworksBackend`: it lists support only up to Angular 20.
+- `firebase.emulators.json` configures the emulators.
 - Emulator data is saved to `.emulator-data/` (not in git) when the emulators are stopped with Ctrl+C.
 - `isPublic` controls only whether a collection will appear in the future search. Anyone with the link can open any collection, by design. The form control for it is commented out, so it is always false today.
 - `firestore.rules` holds the security rules. Editing it does not change production; the rules must be deployed.
