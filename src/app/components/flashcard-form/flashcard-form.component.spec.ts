@@ -1,21 +1,16 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { FlashcardFormComponent } from './flashcard-form.component';
 
 describe('FlashcardFormComponent', () => {
-  let component: FlashcardFormComponent;
-  let fixture: ComponentFixture<FlashcardFormComponent>;
+    it('reports whether the hidden side is invalid', () => {
+        const component = new FlashcardFormComponent();
+        component.formGroup = new FormGroup({
+            frontside: new FormGroup({ term: new FormControl('filled', Validators.required) }),
+            backside: new FormGroup({ definition: new FormControl('', Validators.required) })
+        });
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [FlashcardFormComponent]
+        expect(component.isOtherSideInvalid).toBeTrue();
+        component.flip();
+        expect(component.isOtherSideInvalid).toBeFalse();
     });
-    fixture = TestBed.createComponent(FlashcardFormComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
 });

@@ -1,16 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-
+import { firstValueFrom } from 'rxjs';
 import { ModalService } from './modal.service';
 
 describe('ModalService', () => {
-  let service: ModalService;
+    it('resolves a confirmation and hides the modal', async () => {
+        const service = TestBed.inject(ModalService);
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(ModalService);
-  });
+        const confirmed = service.getConfirmation();
+        expect(await firstValueFrom(service.showModal$)).toBeTrue();
+        service.confirm();
+        expect(await confirmed).toBeTrue();
+        expect(await firstValueFrom(service.showModal$)).toBeFalse();
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
+        const cancelled = service.getConfirmation();
+        service.close();
+        expect(await cancelled).toBeFalse();
+    });
 });

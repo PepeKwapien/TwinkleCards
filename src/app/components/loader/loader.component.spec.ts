@@ -1,22 +1,20 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterTestingModule } from '@angular/router/testing';
+import { SharedModule } from 'src/app/modules/shared/shared.module';
+import { createFirebaseFakes } from 'src/app/testing/firebase-fakes';
 import { LoaderComponent } from './loader.component';
 
 describe('LoaderComponent', () => {
-    let component: LoaderComponent;
-    let fixture: ComponentFixture<LoaderComponent>;
-
-    beforeEach(() => {
+    it('renders', async () => {
         TestBed.configureTestingModule({
-            declarations: [LoaderComponent]
+            imports: [SharedModule, NoopAnimationsModule, RouterTestingModule],
+            providers: [...createFirebaseFakes().providers]
         });
-        fixture = TestBed.createComponent(LoaderComponent);
-        component = fixture.componentInstance;
+        const fixture = TestBed.createComponent(LoaderComponent);
         fixture.detectChanges();
-    });
+        await fixture.whenStable();
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
+        expect(fixture.nativeElement.querySelector('.loader')).not.toBeNull();
     });
 });
-

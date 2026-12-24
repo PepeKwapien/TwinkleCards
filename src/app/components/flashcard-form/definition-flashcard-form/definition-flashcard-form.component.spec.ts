@@ -1,21 +1,32 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { RouterTestingModule } from '@angular/router/testing';
+import { CollectionModule } from 'src/app/modules/collection/collection.module';
+import { createFirebaseFakes } from 'src/app/testing/firebase-fakes';
+import { DefinitionFlashcardService } from 'src/app/services/flashcard/definition-flashcard/definition-flashcard.service';
 import { DefinitionFlashcardFormComponent } from './definition-flashcard-form.component';
 
+@Component({ template: '<ng-template #button>Save</ng-template>' })
+class ButtonHostComponent {
+    @ViewChild('button', { static: true }) template!: TemplateRef<Element>;
+}
+
 describe('DefinitionFlashcardFormComponent', () => {
-  let component: DefinitionFlashcardFormComponent;
-  let fixture: ComponentFixture<DefinitionFlashcardFormComponent>;
+    it('renders', async () => {
+        TestBed.configureTestingModule({
+            imports: [CollectionModule, NoopAnimationsModule, RouterTestingModule],
+            declarations: [ButtonHostComponent],
+            providers: [...createFirebaseFakes().providers, DefinitionFlashcardService]
+        });
+        const host = TestBed.createComponent(ButtonHostComponent);
+        host.detectChanges();
+        const buttonTemplate = host.componentInstance.template;
+        const fixture = TestBed.createComponent(DefinitionFlashcardFormComponent);
+        Object.assign(fixture.componentInstance, { formTitle: 'Title', buttonTemplate, buttonCallback: async () => {} });
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      declarations: [DefinitionFlashcardFormComponent]
+        expect(fixture.nativeElement.textContent).toContain('Title');
     });
-    fixture = TestBed.createComponent(DefinitionFlashcardFormComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
 });

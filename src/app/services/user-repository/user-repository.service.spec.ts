@@ -1,16 +1,72 @@
-import { TestBed } from '@angular/core/testing';
-
+import { doc, Firestore, setDoc } from '@angular/fire/firestore';
+import { filter, firstValueFrom } from 'rxjs';
+import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
+import { UserDocument } from 'src/app/models/documents/user.document';
+import { createOfflineFirestore } from 'src/app/testing/offline-firestore';
 import { UserRepositoryService } from './user-repository.service';
 
 describe('UserRepositoryService', () => {
-  let service: UserRepositoryService;
+    let firestore: Firestore;
+    let destroy: () => Promise<void>;
+    let service: UserRepositoryService;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(UserRepositoryService);
-  });
+    beforeEach(async () => {
+        ({ firestore, destroy } = await createOfflineFirestore());
+        service = new UserRepositoryService(firestore);
+        const user = new UserDocument('Owner', null, null, new Date(), new Date(), 'First');
+        user.collectionGroups = [
+            { name: 'First', color: 'pink', collections: [{ id: 'c1', name: 'Deck' }] },
+            { name: 'Second', color: 'blue', collections: [] }
+        ];
+        setDoc(doc(firestore, 'users', 'u1'), { ...user });
+        await reload();
+    });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
+    afterEach(async () => {
+        service.ngOnDestroy();
+        await destroy();
+    });
+
+    /** Reads the stored groups through a new listener, ignoring the service's in-memory copy. */
+    async function reload(): Promise<IUserCollectionGroup[]> {
+        service.ngOnDestroy();
+        service.clearUser();
+        service.setupUserChanges('u1');
+        const user = await firstValueFrom(service.user$.pipe(filter((value): value is UserDocument => value !== undefined)));
+        return user.collectionGroups;
+    }
+
+    it('adds, edits and deletes a group', async () => {
+        service.createCollectionGroup('u1', { name: 'Third', color: 'green' });
+        let groups = await reload();
+        expect(groups.map(({ name }) => name)).toEqual(['First', 'Second', 'Third']);
+
+        service.editCollectionGroup('u1', groups[2], { name: 'Renamed', color: 'yellow' });
+        groups = await reload();
+        expect(groups[2]).toEqual({ name: 'Renamed', color: 'yellow', collections: [] });
+
+        service.deleteCollectionGroup('u1', groups[2]);
+        expect((await reload()).map(({ name }) => name)).toEqual(['First', 'Second']);
+    });
+
+    it('adds and deletes a collection reference', async () => {
+        service.createCollectionReference('u1', 'Second', 'c2', 'Other');
+        const groups = await reload();
+        expect(groups[1].collections).toEqual([{ id: 'c2', name: 'Other' }]);
+
+        service.deleteCollectionReference('u1', 'Second', groups[1].collections[0]);
+        expect((await reload())[1].collections).toEqual([]);
+    });
+
+    it('renames a collection reference in place', async () => {
+        service.updateCollectionReference('u1', 'First', 'c1', 'Renamed');
+        expect((await reload())[0].collections).toEqual([{ id: 'c1', name: 'Renamed' }]);
+    });
+
+    it('moves a renamed collection to another group', async () => {
+        service.updateCollectionReference('u1', 'Second', 'c1', 'Renamed');
+        const [first, second] = await reload();
+        expect(first.collections).toEqual([]);
+        expect(second.collections).toEqual([{ id: 'c1', name: 'Renamed' }]);
+    });
 });

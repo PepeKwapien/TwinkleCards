@@ -1,22 +1,25 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { SharedModule } from 'src/app/modules/shared/shared.module';
+import { createFirebaseFakes } from 'src/app/testing/firebase-fakes';
 import { AuthComponent } from './auth.component';
 
-describe('UserComponent', () => {
-    let component: AuthComponent;
-    let fixture: ComponentFixture<AuthComponent>;
-
-    beforeEach(() => {
+describe('AuthComponent', () => {
+    it('offers sign-in to visitors, then shows the user menu after sign-in', async () => {
+        const fakes = createFirebaseFakes(null);
         TestBed.configureTestingModule({
-            declarations: [AuthComponent]
+            declarations: [AuthComponent],
+            imports: [SharedModule, RouterTestingModule],
+            providers: fakes.providers
         });
-        fixture = TestBed.createComponent(AuthComponent);
-        component = fixture.componentInstance;
+        const fixture = TestBed.createComponent(AuthComponent);
+        const element: HTMLElement = fixture.nativeElement;
         fixture.detectChanges();
-    });
+        expect(element.querySelector('.login-button')).not.toBeNull();
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
+        await fakes.emitAuthState({ uid: 'owner', displayName: 'Owner Name' });
+        fixture.detectChanges();
+        expect(element.querySelector('.login-button')).toBeNull();
+        expect(element.querySelector('app-dropdown-menu')?.textContent).toContain('Owner Name');
     });
 });
-

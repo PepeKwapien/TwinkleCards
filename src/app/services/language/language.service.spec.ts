@@ -1,16 +1,16 @@
-import { TestBed } from '@angular/core/testing';
-
+import { English } from 'src/app/language/english';
+import { Polish } from 'src/app/language/polish';
 import { LanguageService } from './language.service';
 
 describe('LanguageService', () => {
-  let service: LanguageService;
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(LanguageService);
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
+    for (const [browserLanguage, resource] of [
+        ['pl-PL', Polish],
+        ['en-US', English],
+        ['de-DE', English]
+    ] as const) {
+        it(`uses ${resource.name} for ${browserLanguage}`, () => {
+            spyOnProperty(window.navigator, 'language').and.returnValue(browserLanguage);
+            expect(new LanguageService().languageResouce).toBeInstanceOf(resource);
+        });
+    }
 });
