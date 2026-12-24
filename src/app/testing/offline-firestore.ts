@@ -8,7 +8,7 @@ import { disableNetwork, Firestore, getFirestore, provideFirestore } from '@angu
  */
 export async function createOfflineFirestore(): Promise<{ firestore: Firestore; destroy: () => Promise<void> }> {
     TestBed.configureTestingModule({
-        imports: [
+        providers: [
             provideFirebaseApp(() =>
                 initializeApp({ projectId: 'demo-twinklecards', apiKey: 'demo-key', appId: 'demo-app' })
             ),

@@ -28,6 +28,12 @@ import { environment } from 'src/environments/environment';
     imports: [
         BrowserModule,
         AppRoutingModule,
+        SharedModule,
+        BrowserAnimationsModule,
+        ReactiveFormsModule
+    ],
+    providers: [
+        LanguageService,
         provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
         provideAuth(() => {
             const auth = getAuth();
@@ -42,12 +48,8 @@ import { environment } from 'src/environments/environment';
                 connectFirestoreEmulator(firestore, 'localhost', 8080);
             }
             return firestore;
-        }),
-        SharedModule,
-        BrowserAnimationsModule,
-        ReactiveFormsModule
+        })
     ],
-    providers: [LanguageService],
     bootstrap: [AppComponent]
 })
 export class AppModule {}
