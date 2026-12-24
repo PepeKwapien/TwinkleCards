@@ -43,5 +43,6 @@ Thumbs.db
 
 # Firebase
 .firebase
+/.emulator-data
 *-debug.log
 .runtimeconfig.json

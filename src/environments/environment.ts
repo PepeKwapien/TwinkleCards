@@ -1,4 +1,5 @@
 export const environment = {
+    useEmulators: false,
     firebaseConfig: {
         apiKey: 'AIzaSyBzEET_BxWwGhzrnZR5xAMin2D7LRlYEg8',
         authDomain: 'twinklecards-3108d.firebaseapp.com',

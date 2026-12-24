@@ -1,11 +1,12 @@
+// The "demo-" prefix keeps development away from the production project: demo projects exist only in the emulators.
 export const environment = {
+    useEmulators: true,
     firebaseConfig: {
-        apiKey: 'AIzaSyBzEET_BxWwGhzrnZR5xAMin2D7LRlYEg8',
-        authDomain: 'twinklecards-3108d.firebaseapp.com',
-        projectId: 'twinklecards-3108d',
-        storageBucket: 'twinklecards-3108d.appspot.com',
-        messagingSenderId: '502197504510',
-        appId: '1:502197504510:web:ed0ff7729cf8a07fe458af'
+        apiKey: 'demo-key',
+        authDomain: 'localhost',
+        projectId: 'demo-twinklecards',
+        storageBucket: '',
+        messagingSenderId: '',
+        appId: 'demo-app'
     }
 };
-

@@ -3,8 +3,8 @@ import { BrowserModule } from '@angular/platform-browser';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
-import { getAuth, provideAuth } from '@angular/fire/auth';
-import { getFirestore, provideFirestore } from '@angular/fire/firestore';
+import { connectAuthEmulator, getAuth, provideAuth } from '@angular/fire/auth';
+import { connectFirestoreEmulator, getFirestore, provideFirestore } from '@angular/fire/firestore';
 import { AuthComponent } from './components/auth/auth.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
 import { LandingPageComponent } from './components/landing-page/landing-page.component';
@@ -14,6 +14,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { UserLoadingGuardComponent } from './components/user-loading-guard/user-loading-guard.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { LanguageService } from './services/language/language.service';
+import { environment } from 'src/environments/environment';
 
 @NgModule({
     declarations: [
@@ -27,18 +28,21 @@ import { LanguageService } from './services/language/language.service';
     imports: [
         BrowserModule,
         AppRoutingModule,
-        provideFirebaseApp(() =>
-            initializeApp({
-                projectId: 'twinklecards-3108d',
-                appId: '1:502197504510:web:ed0ff7729cf8a07fe458af',
-                storageBucket: 'twinklecards-3108d.appspot.com',
-                apiKey: 'AIzaSyBzEET_BxWwGhzrnZR5xAMin2D7LRlYEg8',
-                authDomain: 'twinklecards-3108d.firebaseapp.com',
-                messagingSenderId: '502197504510'
-            })
-        ),
-        provideAuth(() => getAuth()),
-        provideFirestore(() => getFirestore()),
+        provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
+        provideAuth(() => {
+            const auth = getAuth();
+            if (environment.useEmulators) {
+                connectAuthEmulator(auth, 'http://localhost:9099');
+            }
+            return auth;
+        }),
+        provideFirestore(() => {
+            const firestore = getFirestore();
+            if (environment.useEmulators) {
+                connectFirestoreEmulator(firestore, 'localhost', 8080);
+            }
+            return firestore;
+        }),
         SharedModule,
         BrowserAnimationsModule,
         ReactiveFormsModule

@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    match /collections/{collectionId} {
+      // Anyone with the link can open a collection, but nobody can list them all.
+      // This is intended: isPublic only decides whether a collection appears in search.
+      allow get: if true;
+
+      allow create: if isSignedInAs(request.resource.data.ownerId);
+
+      // resource is the stored document, request.resource the incoming one.
+      // Checking only the incoming one would let any user take over a collection.
+      allow update: if isSignedInAs(resource.data.ownerId)
+                    && request.resource.data.ownerId == resource.data.ownerId;
+
+      allow delete: if isSignedInAs(resource.data.ownerId);
+    }
+
+    match /users/{userId} {
+      // Needed to show a collection's author. This still exposes the whole document,
+      // including the email, to anyone who knows the user's id.
+      allow get: if true;
+
+      allow write: if isSignedInAs(userId);
+    }
+  }
+}

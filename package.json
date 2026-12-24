@@ -7,6 +7,8 @@
         "build": "ng build",
         "watch": "ng build --watch --configuration development",
         "test": "ng test",
+        "test:rules": "npx -y firebase-tools@16.0.1 --config firebase.emulators.json emulators:exec --only firestore --project demo-twinklecards \"node .harness/scripts/rules-test.mjs\"",
+        "emulators": "npx -y firebase-tools@16.0.1 --config firebase.emulators.json emulators:start --only auth,firestore --project demo-twinklecards --import=.emulator-data --export-on-exit=.emulator-data",
         "deploy": "ng deploy --base-href=/TwinkleCards/"
     },
     "private": true,
