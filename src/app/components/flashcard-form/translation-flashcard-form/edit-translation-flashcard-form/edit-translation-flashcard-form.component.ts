@@ -8,7 +8,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-edit-translation-flashcard-form',
     templateUrl: './edit-translation-flashcard-form.component.html',
     styleUrls: ['./edit-translation-flashcard-form.component.scss'],
-    providers: [TranslationFlashcardService]
+    providers: [TranslationFlashcardService],
+    standalone: false
 })
 export class EditTranslationFlashcardFormComponent {
     @Input({ required: true }) collectionId!: string;

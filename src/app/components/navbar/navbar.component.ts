@@ -17,7 +17,8 @@ import { AuthService } from 'src/app/services/auth/auth.service';
             ]),
             transition(':leave', [animate('0.3s', style({ opacity: 0, transform: 'translateX(-100%) translateY(-50%)' }))])
         ])
-    ]
+    ],
+    standalone: false
 })
 export class NavbarComponent implements OnDestroy {
     private _routingHistory: string[] = [];

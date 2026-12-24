@@ -7,7 +7,10 @@ import { createFirebaseFakes } from 'src/app/testing/firebase-fakes';
 import { TranslationFlashcardService } from 'src/app/services/flashcard/translation-flashcard/translation-flashcard.service';
 import { TranslationFlashcardFormComponent } from './translation-flashcard-form.component';
 
-@Component({ template: '<ng-template #button>Save</ng-template>' })
+@Component({
+    template: '<ng-template #button>Save</ng-template>',
+    standalone: false
+})
 class ButtonHostComponent {
     @ViewChild('button', { static: true }) template!: TemplateRef<Element>;
 }

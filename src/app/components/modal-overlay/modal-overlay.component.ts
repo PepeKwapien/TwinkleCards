@@ -8,7 +8,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
 @Component({
     selector: 'app-modal-overlay',
     templateUrl: './modal-overlay.component.html',
-    styleUrls: ['./modal-overlay.component.scss']
+    styleUrls: ['./modal-overlay.component.scss'],
+    standalone: false
 })
 export class ModalOverlayComponent {
     @ViewChild('default') defaultTemplate!: TemplateRef<any>;

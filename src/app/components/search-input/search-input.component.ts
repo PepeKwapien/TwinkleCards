@@ -5,7 +5,8 @@ import { Subscription, debounceTime, distinctUntilChanged, filter } from 'rxjs';
 @Component({
     selector: 'app-search-input',
     templateUrl: './search-input.component.html',
-    styleUrls: ['./search-input.component.scss']
+    styleUrls: ['./search-input.component.scss'],
+    standalone: false
 })
 export class SearchInputComponent implements OnDestroy {
     @ViewChild('input') input!: ElementRef;

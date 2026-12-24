@@ -11,7 +11,8 @@ export type DropdownMenuProperties<T> = {
 @Component({
     selector: 'app-dropdown-menu',
     templateUrl: './dropdown-menu.component.html',
-    styleUrls: ['./dropdown-menu.component.scss']
+    styleUrls: ['./dropdown-menu.component.scss'],
+    standalone: false
 })
 export class DropdownMenuComponent<T> implements OnInit {
     @Output() optionClicked: EventEmitter<T>;

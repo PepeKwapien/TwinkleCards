@@ -6,7 +6,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-create-translation-flashcard-form',
     templateUrl: './create-translation-flashcard-form.component.html',
     styleUrls: ['./create-translation-flashcard-form.component.scss'],
-    providers: [TranslationFlashcardService]
+    providers: [TranslationFlashcardService],
+    standalone: false
 })
 export class CreateTranslationFlashcardFormComponent {
     @Input({ required: true }) collectionId!: string;

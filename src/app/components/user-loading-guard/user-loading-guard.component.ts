@@ -5,7 +5,8 @@ import { AuthService } from 'src/app/services/auth/auth.service';
 @Component({
     selector: 'app-user-loading-guard',
     templateUrl: './user-loading-guard.component.html',
-    styleUrls: ['./user-loading-guard.component.scss']
+    styleUrls: ['./user-loading-guard.component.scss'],
+    standalone: false
 })
 export class UserLoadingGuardComponent {
     public isUserEstimated: boolean;

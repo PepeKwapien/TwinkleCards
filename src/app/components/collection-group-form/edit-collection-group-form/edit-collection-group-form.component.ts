@@ -6,7 +6,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
 @Component({
     selector: 'app-edit-collection-group-form',
     templateUrl: './edit-collection-group-form.component.html',
-    styleUrls: ['./edit-collection-group-form.component.scss']
+    styleUrls: ['./edit-collection-group-form.component.scss'],
+    standalone: false
 })
 export class EditCollectionGroupFormComponent implements OnInit {
     @Input({ required: true }) collectionGroup!: IUserCollectionGroup;

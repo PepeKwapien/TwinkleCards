@@ -6,7 +6,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
 @Component({
     selector: 'app-auth',
     templateUrl: './auth.component.html',
-    styleUrls: ['./auth.component.scss']
+    styleUrls: ['./auth.component.scss'],
+    standalone: false
 })
 export class AuthComponent implements AfterViewInit {
     @ViewChild('usernameTemplate') usernameTemplate!: TemplateRef<Element>;

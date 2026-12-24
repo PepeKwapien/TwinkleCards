@@ -1,7 +1,8 @@
 import { AfterContentChecked, Directive, ElementRef, Input } from '@angular/core';
 
 @Directive({
-    selector: '[appMatchHeight]'
+    selector: '[appMatchHeight]',
+    standalone: false
 })
 export class MatchHeightDirective implements AfterContentChecked {
     @Input({ required: true }) elementToMatchHeight!: HTMLElement;

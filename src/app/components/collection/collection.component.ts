@@ -26,7 +26,8 @@ enum CollectionSortOptions {
     selector: 'app-collection',
     templateUrl: './collection.component.html',
     styleUrls: ['./collection.component.scss'],
-    providers: [MarkFlashcardsService]
+    providers: [MarkFlashcardsService],
+    standalone: false
 })
 export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
     // bindToComponentInputs: true

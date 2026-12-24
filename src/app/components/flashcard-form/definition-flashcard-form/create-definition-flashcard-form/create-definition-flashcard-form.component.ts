@@ -6,7 +6,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-create-definition-flashcard-form',
     templateUrl: './create-definition-flashcard-form.component.html',
     styleUrls: ['./create-definition-flashcard-form.component.scss'],
-    providers: [DefinitionFlashcardService]
+    providers: [DefinitionFlashcardService],
+    standalone: false
 })
 export class CreateDefinitionFlashcardFormComponent {
     @Input({ required: true }) collectionId!: string;

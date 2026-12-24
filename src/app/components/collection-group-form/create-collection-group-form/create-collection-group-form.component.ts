@@ -5,7 +5,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
 @Component({
     selector: 'app-create-collection-group-form',
     templateUrl: './create-collection-group-form.component.html',
-    styleUrls: ['./create-collection-group-form.component.scss']
+    styleUrls: ['./create-collection-group-form.component.scss'],
+    standalone: false
 })
 export class CreateCollectionGroupFormComponent {
     public get createButtonText(): string {

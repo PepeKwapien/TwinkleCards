@@ -9,7 +9,8 @@ import { ModalService } from 'src/app/services/modal/modal.service';
 @Component({
     selector: 'app-collection-groups',
     templateUrl: './collection-groups.component.html',
-    styleUrls: ['./collection-groups.component.scss']
+    styleUrls: ['./collection-groups.component.scss'],
+    standalone: false
 })
 export class CollectionGroupsComponent {
     public get user$(): Observable<UserDocument> {

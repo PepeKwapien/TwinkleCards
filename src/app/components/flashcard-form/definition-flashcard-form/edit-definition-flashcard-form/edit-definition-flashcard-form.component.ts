@@ -8,7 +8,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-edit-definition-flashcard-form',
     templateUrl: './edit-definition-flashcard-form.component.html',
     styleUrls: ['./edit-definition-flashcard-form.component.scss'],
-    providers: [DefinitionFlashcardService]
+    providers: [DefinitionFlashcardService],
+    standalone: false
 })
 export class EditDefinitionFlashcardFormComponent implements OnInit {
     @Input({ required: true }) collectionId!: string;

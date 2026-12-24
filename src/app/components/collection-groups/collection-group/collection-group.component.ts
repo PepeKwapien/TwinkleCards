@@ -10,7 +10,8 @@ import { UserIdInterceptorService } from 'src/app/services/user-id-interceptor/u
 @Component({
     selector: 'app-collection-group',
     templateUrl: './collection-group.component.html',
-    styleUrls: ['./collection-group.component.scss']
+    styleUrls: ['./collection-group.component.scss'],
+    standalone: false
 })
 export class CollectionGroupComponent implements AfterViewInit {
     @ViewChild('collectionsGrid') collectionsGrid!: ElementRef;

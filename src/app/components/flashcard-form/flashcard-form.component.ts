@@ -4,7 +4,8 @@ import { FormGroup } from '@angular/forms';
 @Component({
     selector: 'app-flashcard-form',
     templateUrl: './flashcard-form.component.html',
-    styleUrls: ['./flashcard-form.component.scss']
+    styleUrls: ['./flashcard-form.component.scss'],
+    standalone: false
 })
 export class FlashcardFormComponent implements AfterViewInit {
     @Input({ required: true }) formTitle!: string;

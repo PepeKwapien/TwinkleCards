@@ -6,7 +6,10 @@ import { HomeModule } from 'src/app/modules/home/home.module';
 import { createFirebaseFakes } from 'src/app/testing/firebase-fakes';
 import { CollectionGroupFormBodyComponent } from './collection-group-form-body.component';
 
-@Component({ template: '<ng-template #button>Save</ng-template>' })
+@Component({
+    template: '<ng-template #button>Save</ng-template>',
+    standalone: false
+})
 class ButtonHostComponent {
     @ViewChild('button', { static: true }) template!: TemplateRef<Element>;
 }

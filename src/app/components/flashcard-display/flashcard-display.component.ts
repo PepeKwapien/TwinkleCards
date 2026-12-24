@@ -44,7 +44,8 @@ const right = [
     selector: 'app-flashcard-display',
     templateUrl: './flashcard-display.component.html',
     styleUrls: ['./flashcard-display.component.scss'],
-    animations: [trigger('slide', [transition(':increment', right), transition(':decrement', left)])]
+    animations: [trigger('slide', [transition(':increment', right), transition(':decrement', left)])],
+    standalone: false
 })
 export class FlashcardDisplayComponent implements OnInit {
     @Input({ required: true }) flashcards!: IFlashcardWithFlipState[];

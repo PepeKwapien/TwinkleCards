@@ -17,7 +17,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
 @Component({
     selector: 'app-flashcard-preview',
     templateUrl: './flashcard-preview.component.html',
-    styleUrls: ['./flashcard-preview.component.scss']
+    styleUrls: ['./flashcard-preview.component.scss'],
+    standalone: false
 })
 export class FlashcardPreviewComponent implements OnInit {
     @Output() flashcardFlipped: EventEmitter<void>;

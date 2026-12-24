@@ -7,7 +7,8 @@ import { LanguageService } from 'src/app/services/language/language.service';
 @Component({
     selector: 'app-collection-form-body',
     templateUrl: './collection-form-body.component.html',
-    styleUrls: ['./collection-form-body.component.scss']
+    styleUrls: ['./collection-form-body.component.scss'],
+    standalone: false
 })
 export class CollectionFormBodyComponent implements OnDestroy {
     @Input({ required: true }) buttonTemplate!: TemplateRef<Element>;
