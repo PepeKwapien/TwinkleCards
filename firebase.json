@@ -5,8 +5,9 @@
   "hosting": [
     {
       "target": "TwinkleCards",
-      "source": ".",
-      "frameworksBackend": {}
+      "public": "dist/twinkle-cards/browser",
+      "ignore": ["firebase.json", "**/.*"],
+      "rewrites": [{ "source": "**", "destination": "/index.html" }]
     }
   ]
 }
