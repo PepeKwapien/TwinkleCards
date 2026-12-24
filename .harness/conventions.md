@@ -6,6 +6,8 @@ Follow the existing code unless the user has agreed to a change of direction.
 
 - 4-space indent, single quotes, semicolons, lines up to about 130 characters. `.editorconfig` says 2 spaces, but the app code uses 4.
 - Components belong to an NgModule: `HomeModule`, `CollectionModule`, `SharedModule` (used by both), or `AppModule`.
+- Components set `standalone: false` and `changeDetection: ChangeDetectionStrategy.Eager`, which keeps the behavior from before the Angular 22 upgrade. Without the second, a component updates only when its inputs or signals change.
+- Templates use `@if` and `@for`, not `*ngIf` and `*ngFor`.
 - Private members start with `_`. Templates read state through public getters.
 - Import with `src/app/...` paths.
 - Interfaces start with `I`. Use `@Input({ required: true })` for mandatory inputs.

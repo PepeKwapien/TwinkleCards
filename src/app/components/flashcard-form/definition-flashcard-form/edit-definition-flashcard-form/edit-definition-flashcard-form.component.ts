@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { IDefinitionFlashcard } from 'src/app/models/documents/flashcards/definition-flashcard.interface';
 import { DefinitionFlashcardService } from 'src/app/services/flashcard/definition-flashcard/definition-flashcard.service';
@@ -9,6 +9,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     templateUrl: './edit-definition-flashcard-form.component.html',
     styleUrls: ['./edit-definition-flashcard-form.component.scss'],
     providers: [DefinitionFlashcardService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EditDefinitionFlashcardFormComponent implements OnInit {

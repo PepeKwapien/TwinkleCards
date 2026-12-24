@@ -1,4 +1,4 @@
-import { Component, HostListener, TemplateRef, ViewChild } from '@angular/core';
+import { Component, HostListener, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { IModalProperties } from 'src/app/types/modal-properties.type';
 import { ModalService } from 'src/app/services/modal/modal.service';
@@ -9,6 +9,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-modal-overlay',
     templateUrl: './modal-overlay.component.html',
     styleUrls: ['./modal-overlay.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ModalOverlayComponent {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { DefinitionFlashcardService } from 'src/app/services/flashcard/definition-flashcard/definition-flashcard.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 
@@ -7,6 +7,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     templateUrl: './create-definition-flashcard-form.component.html',
     styleUrls: ['./create-definition-flashcard-form.component.scss'],
     providers: [DefinitionFlashcardService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CreateDefinitionFlashcardFormComponent {

@@ -1,5 +1,5 @@
 import { animate, group, query, style, transition, trigger } from '@angular/animations';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
     getFrontsideFlashcardHeader,
     getFrontsideFlashcardBody,
@@ -45,6 +45,7 @@ const right = [
     templateUrl: './flashcard-display.component.html',
     styleUrls: ['./flashcard-display.component.scss'],
     animations: [trigger('slide', [transition(':increment', right), transition(':decrement', left)])],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FlashcardDisplayComponent implements OnInit {

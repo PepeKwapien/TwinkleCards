@@ -4,8 +4,11 @@ Found by reading and running the code on 2026-12-24. Remove entries as they are 
 
 ## Tooling
 
-- **The production build passes with warnings**: the initial bundle is 757 kB against a 500 kB warning limit (1 MB is an error), and three component stylesheets exceed 2 kB.
-- Angular 16 is out of support and does not list Node 26 as supported. Install and build still worked on Node 26.13.1.
+- **The initial bundle is 1.12 MB** (about 284 kB compressed), against 757 kB before the Angular 22 upgrade. The growth is in libraries, mainly Firestore and `re2js`, which Firestore pulls in. The build fails above 1.2 MB. Three component stylesheets also exceed the 2 kB warning limit.
+- **AngularFire warns that Firebase calls run outside an injection context.** Live updates were checked in the running app on 2026-12-24 and work. Fixing it means wrapping the calls in the two repositories with `runInInjectionContext`.
+- Sass `@import` is deprecated and will be removed in Dart Sass 3. The styles need to move to `@use`.
+- `@angular/animations` is deprecated. It is used in the navbar and in study mode.
+- **Deploying has not been tried since the upgrade.** The build output moved to `dist/twinkle-cards/browser`, and `npm run deploy` still passes `--base-href=/TwinkleCards/`, which looks left over from GitHub Pages. Try a Firebase preview channel first.
 
 ## Security and privacy
 

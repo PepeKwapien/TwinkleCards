@@ -1,10 +1,11 @@
-import { AfterViewInit, Component, Input, TemplateRef } from '@angular/core';
+import { AfterViewInit, Component, Input, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
     selector: 'app-flashcard-form',
     templateUrl: './flashcard-form.component.html',
     styleUrls: ['./flashcard-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FlashcardFormComponent implements AfterViewInit {

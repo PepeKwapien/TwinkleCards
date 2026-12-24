@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, TemplateRef } from '@angular/core';
+import { Component, Input, OnDestroy, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { CollectionGroupColorEnum } from 'src/app/enums/collection-group-color.enum';
 import { CollectionGroupFormService } from 'src/app/services/collection-group-form/collection-group-form.service';
@@ -8,6 +8,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-collection-group-form-body',
     templateUrl: './collection-group-form-body.component.html',
     styleUrls: ['./collection-group-form-body.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CollectionGroupFormBodyComponent implements OnDestroy {

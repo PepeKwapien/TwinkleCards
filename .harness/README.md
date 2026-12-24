@@ -1,6 +1,6 @@
 # TwinkleCards: agent guide
 
-Flashcard web app: Angular 16 (NgModules) and Firebase (Google Auth, Firestore), with no backend. Users sort collections into groups; each collection holds flashcards of one type.
+Flashcard web app: Angular 22 (NgModules, zone.js) and Firebase (Google Auth, Firestore), with no backend. Users sort collections into groups; each collection holds flashcards of one type.
 
 ## Read when relevant
 

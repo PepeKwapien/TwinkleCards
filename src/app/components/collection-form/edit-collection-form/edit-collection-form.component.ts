@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ICollectionReference } from 'src/app/models/documents/collection-reference.document';
 import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
 import { CollectionFormService } from 'src/app/services/collection-form/collection-form.service';
@@ -10,6 +10,7 @@ import { ModalService } from 'src/app/services/modal/modal.service';
     selector: 'app-edit-collection-form',
     templateUrl: './edit-collection-form.component.html',
     styleUrls: ['./edit-collection-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EditCollectionFormComponent implements OnInit {

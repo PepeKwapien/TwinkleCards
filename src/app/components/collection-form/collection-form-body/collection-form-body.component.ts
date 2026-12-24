@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, TemplateRef } from '@angular/core';
+import { Component, Input, OnDestroy, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { CollectionFormService } from '../../../services/collection-form/collection-form.service';
 import { UserRepositoryService } from 'src/app/services/user-repository/user-repository.service';
@@ -8,6 +8,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-collection-form-body',
     templateUrl: './collection-form-body.component.html',
     styleUrls: ['./collection-form-body.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CollectionFormBodyComponent implements OnDestroy {

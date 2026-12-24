@@ -1,4 +1,4 @@
-import { Component, TemplateRef } from '@angular/core';
+import { Component, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
 import { UserDocument } from 'src/app/models/documents/user.document';
@@ -10,6 +10,7 @@ import { ModalService } from 'src/app/services/modal/modal.service';
     selector: 'app-collection-groups',
     templateUrl: './collection-groups.component.html',
     styleUrls: ['./collection-groups.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CollectionGroupsComponent {

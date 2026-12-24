@@ -2,10 +2,6 @@
 
 Goals the user has stated: extend the app's functionality and refresh its look.
 
-## Groundwork (suggested order)
-
-Next: upgrade Angular one major version at a time, with matching `@angular/fire` versions. Do this before the visual refresh to avoid restyling twice.
-
 ## Requested features
 
 Agree the scope with the user before starting one.
@@ -26,3 +22,4 @@ Agree the scope with the user before starting one.
 - 2026-12-24: anyone with the link can open any collection. Private means only that it is left out of search. Existing collections stay private; owners will be able to change this when editing a collection.
 - 2026-12-24: CSV import can create a collection or add to an existing one.
 - 2026-12-24: the user published the corrected `firestore.rules` to production.
+- 2026-12-24: upgraded from Angular 16 to 22, keeping NgModules, zone.js and Karma.

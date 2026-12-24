@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, Input, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ICollectionReference } from 'src/app/models/documents/collection-reference.document';
 import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
 import { CollectionFormService } from 'src/app/services/collection-form/collection-form.service';
@@ -11,6 +11,7 @@ import { UserIdInterceptorService } from 'src/app/services/user-id-interceptor/u
     selector: 'app-collection-group',
     templateUrl: './collection-group.component.html',
     styleUrls: ['./collection-group.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CollectionGroupComponent implements AfterViewInit {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, TemplateRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { determineCollectionTypeBasedOnFlashcard } from 'src/app/helpers/collection-type.helper';
 import {
     getFrontsideFlashcardHeader,
@@ -18,6 +18,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-flashcard-preview',
     templateUrl: './flashcard-preview.component.html',
     styleUrls: ['./flashcard-preview.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FlashcardPreviewComponent implements OnInit {

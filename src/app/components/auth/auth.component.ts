@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { DropdownMenuProperties } from '../dropdown-menu/dropdown-menu.component';
 import { LanguageService } from 'src/app/services/language/language.service';
@@ -7,6 +7,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-auth',
     templateUrl: './auth.component.html',
     styleUrls: ['./auth.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AuthComponent implements AfterViewInit {

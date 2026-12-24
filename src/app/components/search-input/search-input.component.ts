@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Subscription, debounceTime, distinctUntilChanged, filter } from 'rxjs';
 
@@ -6,6 +6,7 @@ import { Subscription, debounceTime, distinctUntilChanged, filter } from 'rxjs';
     selector: 'app-search-input',
     templateUrl: './search-input.component.html',
     styleUrls: ['./search-input.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class SearchInputComponent implements OnDestroy {

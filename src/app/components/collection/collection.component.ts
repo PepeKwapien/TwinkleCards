@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, combineLatest, distinctUntilChanged, filter, switchMap, tap } from 'rxjs';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
@@ -27,6 +27,7 @@ enum CollectionSortOptions {
     templateUrl: './collection.component.html',
     styleUrls: ['./collection.component.scss'],
     providers: [MarkFlashcardsService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {

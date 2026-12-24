@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
 import { CollectionGroupFormService } from 'src/app/services/collection-group-form/collection-group-form.service';
 import { LanguageService } from 'src/app/services/language/language.service';
@@ -7,6 +7,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-edit-collection-group-form',
     templateUrl: './edit-collection-group-form.component.html',
     styleUrls: ['./edit-collection-group-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EditCollectionGroupFormComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { ITranslationFlashcard } from 'src/app/models/documents/flashcards/translation-flashcard.interface';
 import { TranslationFlashcardService } from 'src/app/services/flashcard/translation-flashcard/translation-flashcard.service';
@@ -9,6 +9,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     templateUrl: './edit-translation-flashcard-form.component.html',
     styleUrls: ['./edit-translation-flashcard-form.component.scss'],
     providers: [TranslationFlashcardService],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EditTranslationFlashcardFormComponent {

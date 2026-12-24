@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CollectionGroupFormService } from 'src/app/services/collection-group-form/collection-group-form.service';
 import { LanguageService } from 'src/app/services/language/language.service';
 
@@ -6,6 +6,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-create-collection-group-form',
     templateUrl: './create-collection-group-form.component.html',
     styleUrls: ['./create-collection-group-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CreateCollectionGroupFormComponent {

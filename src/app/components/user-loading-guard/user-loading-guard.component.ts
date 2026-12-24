@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth/auth.service';
 
@@ -6,6 +6,7 @@ import { AuthService } from 'src/app/services/auth/auth.service';
     selector: 'app-user-loading-guard',
     templateUrl: './user-loading-guard.component.html',
     styleUrls: ['./user-loading-guard.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class UserLoadingGuardComponent {

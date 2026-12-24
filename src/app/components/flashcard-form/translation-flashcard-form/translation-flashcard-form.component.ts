@@ -1,4 +1,4 @@
-import { Component, Input, TemplateRef } from '@angular/core';
+import { Component, Input, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { TranslationFlashcardService } from 'src/app/services/flashcard/translation-flashcard/translation-flashcard.service';
 import { LanguageService } from 'src/app/services/language/language.service';
@@ -7,6 +7,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
     selector: 'app-translation-flashcard-form',
     templateUrl: './translation-flashcard-form.component.html',
     styleUrls: ['./translation-flashcard-form.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class TranslationFlashcardFormComponent {
