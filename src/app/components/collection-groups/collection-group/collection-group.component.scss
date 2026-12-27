@@ -1,144 +1,152 @@
 @import '/src/styles/color.scss';
 @import '/src/styles/shared.scss';
 
-.arrow-icon {
-    transition: 0.2s;
+:host {
+    display: block;
 }
 
-h1 {
-    color: black;
-}
-
-.collection-group-header {
-    border: 3px $primary-background solid;
-    @include collection-group-header();
-
-    width: 100%;
+h2 {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    &.pink {
-        background: $primary-gradient;
-    }
-
-    &.green {
-        background: $green-gradient;
-    }
-
-    &.blue {
-        background: $blue-gradient;
-    }
-
-    &.yellow {
-        background: $yellow-gradient;
-    }
+    min-width: 0;
 }
 
-.collection-group-header-controls {
+.divider-tab .icon {
+    margin-left: -0.35rem;
+}
+
+.collection-group-count {
+    padding: 0 0.5rem;
+    border-radius: 1rem;
+    background: hsla(0, 0%, 100%, 0.55);
+    font-size: 0.95rem;
+}
+
+.collection-group-controls {
     display: flex;
-    column-gap: 0.7rem;
+    padding-bottom: 0.2rem;
+}
+
+.collection-group-body {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.3s ease;
 }
 
 .collection-grid {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    column-gap: 2%;
-    row-gap: 1.2rem;
-    margin: 1em 0;
-    transform-origin: top;
-    transition: 0.4s ease;
-    opacity: 1;
-    transform: scaleY(100%);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+    gap: 1.5rem;
+    min-height: 0;
+    padding: 1.5rem;
+    transition: padding 0.3s ease, visibility 0.3s;
 
-    &.collection-grid-collapsed {
-        transform: scaleY(0%);
-        opacity: 0;
+    .collection-group-collapsed & {
+        overflow: hidden;
+        padding-block: 0;
+        visibility: hidden;
     }
 }
 
-.collection-box {
-    color: black;
-    font-size: 1rem;
-    width: 15%;
-    height: 8rem;
-    border-radius: 15px;
-    border: 2px $gray-outline solid;
-    transition: 0.3s;
-
-    &.pink {
-        background: $primary-gradient-transparent;
-        border-color: $pink-collection;
-    }
-
-    &.green {
-        background: $green-gradient-transparent;
-        border-color: $green-collection;
-    }
-
-    &.blue {
-        background: $blue-gradient-transparent;
-        border-color: $blue-collection;
-    }
-
-    &.yellow {
-        background: $yellow-gradient-transparent;
-        border-color: $yellow-collection;
-    }
-
-    @include darken-on-hover-active();
+.collection-group-collapsed {
+    grid-template-rows: 0fr;
 }
 
-.existing-collection {
+// A collection: a small deck whose cards spread out on hover
+.deck {
     position: relative;
-    padding: 0.5rem;
-    padding-top: 2rem;
-    font-size: 1.05rem;
-    word-break: break-all;
-    overflow: hidden;
+    height: 8.5rem;
+
+    &::before,
+    &::after,
+    .deck-top {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--tone-line);
+        border-radius: $radius;
+        background: $surface;
+        transition: transform 0.25s cubic-bezier(0.35, 1.5, 0.5, 1), box-shadow $quick;
+    }
+
+    &::before,
+    &::after {
+        content: '';
+    }
+
+    &::before {
+        transform: translate(5px, 5px) rotate(1.6deg);
+    }
+
+    &::after {
+        transform: translate(1px, 3px) rotate(-1.2deg);
+    }
+
+    &:hover::before {
+        transform: translate(9px, 3px) rotate(5deg);
+    }
+
+    &:hover::after {
+        transform: translate(-6px, 2px) rotate(-4deg);
+    }
 }
 
-.collection-group-action-buttons-container {
-    width: calc(100% - 0.6em);
+.deck .deck-top {
+    @include display-font(1.1rem, 600);
+    z-index: 1;
     display: flex;
-    justify-content: space-between;
-    position: absolute;
-    top: 0.3em;
-    right: 0.3em;
-    left: 0.3em;
+    align-items: flex-end;
+    overflow: hidden;
+    padding: 2.9rem 0.9rem 0.8rem;
+    box-shadow: $shadow;
+    @include top-band(6px, $surface);
+    color: $ink;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    .deck:hover & {
+        box-shadow: $shadow-raised;
+        transform: translateY(-3px);
+    }
 }
 
-.add-new-collection-box {
-    background-color: $gray-fill;
-    border: 3px $gray-outline solid;
+.deck-controls {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.3rem;
+    z-index: 1;
+    display: flex;
+    transition: transform 0.25s ease;
 
-    img {
-        width: 40%;
-        max-width: 50px;
+    .deck:hover & {
+        transform: translateY(-3px);
+    }
+}
+
+.deck-new {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 8.5rem;
+    border: 2px dashed var(--tone);
+    border-radius: $radius;
+    color: var(--tone-ink);
+    font-weight: 600;
+    transition: background $quick;
+
+    &:hover {
+        background: $surface;
     }
 }
 
 @media (max-width: 600px) {
-    h1 {
-        font-size: 0.9rem;
+    .collection-grid {
+        grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+        gap: 1rem;
+        padding: 1rem;
     }
 
-    .existing-collection {
-        padding-top: 1.5rem;
-    }
-
-    .collection-group-action-buttons-container,
-    .collection-group-header {
-        img {
-            height: 20px;
-        }
-    }
-
-    .collection-box {
-        font-size: 0.8rem;
-        width: 32%;
-        height: 6rem;
+    .deck .deck-top {
+        font-size: 1rem;
     }
 }

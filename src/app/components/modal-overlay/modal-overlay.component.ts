@@ -46,6 +46,10 @@ export class ModalOverlayComponent {
         return this._languageService.languageResouce.cancelButton;
     }
 
+    public get closeText(): string {
+        return this._languageService.languageResouce.close;
+    }
+
     constructor(private _modalService: ModalService, private _languageService: LanguageService) {}
 
     @HostListener('document:keydown.escape')

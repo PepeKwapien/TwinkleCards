@@ -1,33 +1,31 @@
-<div class="form-outer-container light-box-shadow">
+<div class="form-outer-container">
     <h3>{{ formTitle }}</h3>
-    <form
-        class="form-inner-container flip-card"
-        [ngClass]="{ 'flip-card-flipped': formFlipped }"
-        [formGroup]="formGroup"
-        (ngSubmit)="callback($event)">
-        <div class="flip-card-inner">
-            <div class="flip-card-front" appMatchHeight [elementToMatchHeight]="backside">
-                <div class="form-body">
-                    <ng-content select="[frontside]"></ng-content>
+    <form class="form-inner-container" [formGroup]="formGroup" (ngSubmit)="callback($event)">
+        <div class="flip-card" [ngClass]="{ 'flip-card-flipped': formFlipped }">
+            <div class="flip-card-inner">
+                <div class="flip-card-front flashcard-form-side">
+                    <div class="form-body">
+                        <ng-content select="[frontside]"></ng-content>
+                    </div>
                 </div>
-            </div>
-            <div class="flip-card-back" #backside>
-                <div class="form-body">
-                    <ng-content select="[backside]"></ng-content>
+                <div class="flip-card-back flashcard-form-side">
+                    <div class="form-body">
+                        <ng-content select="[backside]"></ng-content>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="flashcard-form-buttons-container">
-            <button type="button" class="empty-button" (click)="flip()">
-                <img
-                    class="grayed-icon flashcard-form-flip-icon"
-                    src="./assets/360.svg"
-                    [ngClass]="{ 'otherside-invalid': isOtherSideInvalid }" />
+            <button
+                type="button"
+                class="button button-secondary"
+                (click)="flip()"
+                [ngClass]="{ 'otherside-invalid': isOtherSideInvalid }">
+                <span class="icon icon-360"></span>{{ flipText }}
             </button>
-            <button type="submit">
+            <button type="submit" class="button">
                 <ng-container [ngTemplateOutlet]="buttonTemplate"></ng-container>
             </button>
         </div>
     </form>
 </div>
-

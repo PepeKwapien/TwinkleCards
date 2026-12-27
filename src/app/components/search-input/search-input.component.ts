@@ -1,6 +1,7 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { Subscription, debounceTime, distinctUntilChanged, filter } from 'rxjs';
+import { Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
+import { LanguageService } from 'src/app/services/language/language.service';
 
 @Component({
     selector: 'app-search-input',
@@ -10,25 +11,26 @@ import { Subscription, debounceTime, distinctUntilChanged, filter } from 'rxjs';
     standalone: false
 })
 export class SearchInputComponent implements OnDestroy {
-    @ViewChild('input') input!: ElementRef;
-    @ViewChild('button') button!: ElementRef;
     @Output() searchTerm: EventEmitter<string> = new EventEmitter<string>();
     @Output() searchTermEnter: EventEmitter<string> = new EventEmitter<string>();
     @Input() sendWithEnter = false;
 
     private _sub: Subscription;
-    private _formControl: FormControl = new FormControl({ value: '', disabled: true });
-    private _isActive: boolean = false;
+    private _formControl = new FormControl('', { nonNullable: true });
 
-    public get formControl(): FormControl {
+    public get formControl(): FormControl<string> {
         return this._formControl;
     }
 
-    public get isActive(): boolean {
-        return this._isActive;
+    public get searchText(): string {
+        return this._languageService.languageResouce.search;
     }
 
-    constructor() {
+    public get closeText(): string {
+        return this._languageService.languageResouce.close;
+    }
+
+    constructor(private _languageService: LanguageService) {
         this._sub = this.formControl.valueChanges
             .pipe(distinctUntilChanged(), debounceTime(300))
             .subscribe({ next: (value) => this.searchTerm.emit(value) });
@@ -38,65 +40,14 @@ export class SearchInputComponent implements OnDestroy {
         this._sub.unsubscribe();
     }
 
-    @HostListener('document:click', ['$event'])
-    closeOptionsWhenClickedOutside($event: MouseEvent) {
-        const clickedInsideInput = this._checkIfClickedInside($event, this.input);
-        const clickedInsideButton = this._checkIfClickedInside($event, this.button);
-
-        if (this._isActive && !clickedInsideInput && !clickedInsideButton) {
-            this._isActive = false || this.formControl.value.length > 0;
-        }
-
-        this._manageInputState();
+    public clear() {
+        this._formControl.setValue('');
     }
 
-    @HostListener('document:keydown.escape')
-    closeOptions(): void {
-        this._isActive = false || this.formControl.value.length > 0;
-        this._manageInputState();
-    }
-
-    public onIconClick() {
-        if (!this._isActive) {
-            this._isActive = true;
-        } else {
-            this._isActive = false || this.formControl.value.length > 0;
-        }
-
-        if (this.sendWithEnter && this.formControl.value.length > 0) {
-            this.searchTermEnter.emit(this.formControl.value);
-        }
-
-        this._manageInputState();
-    }
-
-    public onKeyPress($event: KeyboardEvent) {
-        if ($event.key === 'Enter') {
-            $event.preventDefault();
+    public onEnter($event: Event) {
+        $event.preventDefault();
+        if (this._formControl.value.length > 0) {
             this.searchTermEnter.emit(this._formControl.value);
         }
     }
-
-    private _checkIfClickedInside($event: MouseEvent, element: ElementRef) {
-        const elementDimensions = element.nativeElement.getBoundingClientRect();
-        if (
-            $event.clientX < elementDimensions.left ||
-            $event.clientX > elementDimensions.right ||
-            $event.clientY < elementDimensions.top ||
-            $event.clientY > elementDimensions.bottom
-        ) {
-            return false;
-        }
-
-        return true;
-    }
-
-    private _manageInputState() {
-        if (this._isActive) {
-            this._formControl.enable();
-        } else {
-            this._formControl.disable();
-        }
-    }
 }
-

@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, Input, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { LanguageService } from 'src/app/services/language/language.service';
 
 @Component({
     selector: 'app-flashcard-form',
@@ -27,6 +28,12 @@ export class FlashcardFormComponent implements AfterViewInit {
             return !this.formGroup.get('backside')?.valid;
         }
     }
+
+    public get flipText(): string {
+        return this._languageService.languageResouce.flip;
+    }
+
+    constructor(private _languageService: LanguageService) {}
 
     ngAfterViewInit(): void {
         this._focusOnFrontside();

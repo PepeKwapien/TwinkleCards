@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription, combineLatest, distinctUntilChanged, filter, switchMap, tap } from 'rxjs';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
+import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { IDefinitionFlashcard } from 'src/app/models/documents/flashcards/definition-flashcard.interface';
 import { ITranslationFlashcard } from 'src/app/models/documents/flashcards/translation-flashcard.interface';
@@ -35,10 +36,8 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
     @Input() collectionId!: string;
 
     @ViewChild('sortIcon') sortIcon!: TemplateRef<Element>;
-    @ViewChild('arrowUpIcon') arrowUpIcon!: TemplateRef<Element>;
-    @ViewChild('arrowDownIcon') arrowDownIcon!: TemplateRef<Element>;
-    @ViewChild('scheduleUpIcon') scheduleUpIcon!: TemplateRef<Element>;
-    @ViewChild('scheduleDownIcon') scheduleDownIcon!: TemplateRef<Element>;
+    @ViewChild('definitionFlashcardForm') definitionFlashcardForm!: TemplateRef<Element>;
+    @ViewChild('translationFlashcardForm') translationFlashcardForm!: TemplateRef<Element>;
 
     public showMarked: boolean = false;
     public limit: number = 52;
@@ -46,6 +45,7 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
     private _sub: Subscription;
 
     private _collection: CollectionDocument | undefined;
+    private _collectionGroup: IUserCollectionGroup | undefined;
     private _username: string | null | undefined;
     private _flashcardsWithFlipState: IFlashcardWithFlipState[];
     private _flashcardsWithFlipStateCopy: IFlashcardWithFlipState[];
@@ -54,7 +54,7 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
     private _sortDropdownProperties: DropdownMenuProperties<CollectionSortOptions> = {
         mainButton: '',
         options: [],
-        showArrow: false,
+        showArrow: true,
         selectBehavior: { initValue: 1 }
     };
 
@@ -63,6 +63,11 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
 
     public get collection(): CollectionDocument | undefined {
         return this._collection;
+    }
+
+    // Known only to the owner, because groups are stored in the user's document
+    public get collectionGroup(): IUserCollectionGroup | undefined {
+        return this.isUserOwner ? this._collectionGroup : undefined;
     }
 
     public get flashcardsWithFlipState(): IFlashcardWithFlipState[] {
@@ -118,6 +123,23 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
         );
     }
 
+    public get markedCount(): number {
+        return this._flashcardsWithFlipState.filter(({ flashcard }) => this.isFlashcardMarked(flashcard.id)).length;
+    }
+
+    public get sortText() {
+        switch (this._collectionSortOption) {
+            case CollectionSortOptions.alphabeticalAsc:
+                return 'A–Z';
+            case CollectionSortOptions.alphabeticalDsc:
+                return 'Z–A';
+            case CollectionSortOptions.dateAsc:
+                return this._languageService.languageResouce.sortOldestFirst;
+            case CollectionSortOptions.dateDsc:
+                return this._languageService.languageResouce.sortNewestFirst;
+        }
+    }
+
     public get authorText() {
         return this._languageService.languageResouce.author;
     }
@@ -126,8 +148,28 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
         return this._languageService.languageResouce.flashcards;
     }
 
-    public get showText() {
-        return this._languageService.languageResouce.show;
+    public get learnedText() {
+        return this._languageService.languageResouce.learned;
+    }
+
+    public get showLearnedText() {
+        return this._languageService.languageResouce.showLearned;
+    }
+
+    public get studyText() {
+        return this._languageService.languageResouce.study;
+    }
+
+    public get newFlashcardText() {
+        return this._languageService.languageResouce.createFlashcardFormTitle;
+    }
+
+    public get flipAllText() {
+        return this._languageService.languageResouce.flipAll;
+    }
+
+    public get noSearchResultsText() {
+        return this._languageService.languageResouce.noSearchResults;
     }
 
     public get emptyCollectionMessage() {
@@ -198,6 +240,13 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
     ngOnInit() {
         this._collectionRepository.setupCollectionChangesListener(this.collectionId);
         this._markFlashcardService.collectionId = this.collectionId;
+        this._sub.add(
+            this._authService.user$.subscribe((user) => {
+                this._collectionGroup = user.collectionGroups.find((group) =>
+                    group.collections.some((collection) => collection.id === this.collectionId)
+                );
+            })
+        );
     }
 
     ngAfterViewInit(): void {
@@ -205,10 +254,10 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
             ...this._sortDropdownProperties,
             mainButtonTemplate: this.sortIcon,
             options: [
-                { display: '', displayTemplate: this.scheduleUpIcon, emitValue: CollectionSortOptions.dateDsc },
-                { display: '', displayTemplate: this.scheduleDownIcon, emitValue: CollectionSortOptions.dateAsc },
-                { display: 'A-Z', displayTemplate: this.arrowUpIcon, emitValue: CollectionSortOptions.alphabeticalAsc },
-                { display: 'A-Z', displayTemplate: this.arrowDownIcon, emitValue: CollectionSortOptions.alphabeticalDsc }
+                { display: this._languageService.languageResouce.sortNewestFirst, emitValue: CollectionSortOptions.dateDsc },
+                { display: this._languageService.languageResouce.sortOldestFirst, emitValue: CollectionSortOptions.dateAsc },
+                { display: 'A–Z', emitValue: CollectionSortOptions.alphabeticalAsc },
+                { display: 'Z–A', emitValue: CollectionSortOptions.alphabeticalDsc }
             ]
         };
     }
@@ -241,6 +290,10 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
         if (result) {
             this._markFlashcardService.clearAllMarked();
         }
+    }
+
+    public openCreateFlashcardModal(): void {
+        this.openModal(this._collection!.type === 'definition' ? this.definitionFlashcardForm : this.translationFlashcardForm);
     }
 
     public openModal(templateRef: TemplateRef<Element>, modalProperties?: IModalProperties): void {
@@ -342,9 +395,7 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     public getFlashcardDelay(index: number): number {
-        const delayByIndex = 0.1 * (index % 52);
-
-        return Math.min(delayByIndex, 2);
+        return Math.min(0.03 * (index % 52), 0.45);
     }
 
     public increaseLimit() {

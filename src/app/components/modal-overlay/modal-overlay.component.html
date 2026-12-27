@@ -1,36 +1,37 @@
 @if (showModal$ | async) {
-    <div>
-        @if (modalProperties$ | async; as modalProperties) {
-            <div
-                class="modal-overlay-container"
-                (mousedown)="close()"
-                [ngClass]="{ 'modal-overlay-container-solid': !modalProperties.transparentBackground }">
-                <div (mousedown)="$event.stopPropagation()" class="modal-overlay-body dissolve-animation-enter">
-                    @if (modalProperties.showClose) {
-                        <button class="empty-button close-modal-icon">
-                            <img src="./assets/close.svg" class="hover-icon grayed-icon" (click)="close()" />
-                        </button>
-                    }
-                    <ng-container [ngTemplateOutlet]="(setTemplate$ | async) || default"></ng-container>
-                </div>
+    @if (modalProperties$ | async; as modalProperties) {
+        <div
+            class="modal-overlay-container"
+            (mousedown)="close()"
+            [ngClass]="{ 'modal-overlay-container-solid night-sky': !modalProperties.transparentBackground }">
+            <div (mousedown)="$event.stopPropagation()" class="modal-overlay-body dissolve-animation-enter">
+                @if (modalProperties.showClose) {
+                    <button class="icon-button close-modal-icon" (click)="close()" [attr.aria-label]="closeText">
+                        <span class="icon icon-close"></span>
+                    </button>
+                }
+                <ng-container [ngTemplateOutlet]="(setTemplate$ | async) || default"></ng-container>
             </div>
-        }
-    </div>
+        </div>
+    }
 }
 
 <ng-template #default>
     @if (confirmProperties$ | async; as confirmProperties) {
-        <div class="form-outer-container modal-confirmation light-box-shadow">
-            <h3 [class]="confirmProperties.color">{{ confirmProperties.title }}</h3>
-            <p class="modal-confirmation-description">{{ confirmProperties.description }}</p>
-            <p class="modal-confirmation-question">{{ confirmProperties.confirmation }}</p>
+        <div class="form-outer-container" [class]="confirmProperties.color">
+            <h3>{{ confirmProperties.title }}</h3>
+            <p>{{ confirmProperties.description }}</p>
+            @if (confirmProperties.confirmation) {
+                <p class="modal-confirmation-question">{{ confirmProperties.confirmation }}</p>
+            }
 
             <div class="confirmation-buttons">
-                <button class="confirm-button" (click)="confirm()">
-                    {{ confirmButtonText }} <img class="inverted-black-icon" src="./assets/check-circle.svg" />
-                </button>
-                <button class="cancel-button" (click)="close()">
-                    {{ cancelButtonText }} <img class="inverted-black-icon" src="./assets/cancel.svg" />
+                <button class="button button-secondary cancel-button" (click)="close()">{{ cancelButtonText }}</button>
+                <button
+                    class="button confirm-button"
+                    [ngClass]="{ 'button-danger': confirmProperties.confirmation }"
+                    (click)="confirm()">
+                    {{ confirmButtonText }}
                 </button>
             </div>
         </div>

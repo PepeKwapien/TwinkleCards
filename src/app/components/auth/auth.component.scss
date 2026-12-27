@@ -1,37 +1,32 @@
-.user-outer-container {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    &,
-    & * {
-        font-size: 1.1rem;
+.login-button {
+    min-height: 2.5rem;
+
+    .icon {
+        width: 1rem;
+        height: 1rem;
     }
 }
 
-@media (max-width: 600px) {
-    .user-outer-container {
-        &,
-        & * {
-            font-size: 0.95rem;
-        }
-    }
+.user-outer-container {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+}
+
+.username-button {
+    max-width: 12rem;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 @media (max-width: 600px) {
     .hi {
         display: none;
     }
-}
 
-.user-icon {
-    height: 14px;
-}
-
-.username-button {
-    color: black;
-    min-width: 4em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    .username-button {
+        max-width: 7rem;
+    }
 }

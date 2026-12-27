@@ -1,9 +1,8 @@
-<div class="form-outer-container light-box-shadow">
+<div class="form-outer-container" [class]="collectionGroup.color">
     <h3>{{ formTitle }}</h3>
     <app-collection-group-form-body
         [buttonTemplate]="button"
         [buttonCallback]="editCollectionGroupCallback()"></app-collection-group-form-body>
 </div>
 
-<ng-template #button>{{ saveButtonText }} <img src="./assets/edit.svg" class="inverted-black-icon" /></ng-template>
-
+<ng-template #button>{{ saveButtonText }}</ng-template>

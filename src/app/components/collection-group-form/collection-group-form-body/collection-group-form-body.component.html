@@ -1,8 +1,8 @@
 <form class="form-inner-container" [formGroup]="formGroup" (ngSubmit)="callback($event)">
     <div class="form-body">
-        <label for="collection-group-name">{{ nameText }}:</label>
+        <label for="collection-group-name">{{ nameText }}</label>
         <input id="collection-group-name" type="text" formControlName="name" autocomplete="off" />
-        <label for="color">{{ colorText }}:</label>
+        <label for="pink">{{ colorText }}</label>
         <div class="color-radio-button-container">
             @for (color of colors; track color) {
                 <input
@@ -11,12 +11,13 @@
                     [id]="color"
                     [value]="color"
                     [class]="color"
+                    [attr.aria-label]="color"
                     (change)="changeColor(color)"
                     formControlName="color" />
             }
         </div>
     </div>
-    <button type="submit">
+    <button type="submit" class="button">
         <ng-container [ngTemplateOutlet]="buttonTemplate"></ng-container>
     </button>
 </form>

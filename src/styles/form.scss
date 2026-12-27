@@ -1,196 +1,152 @@
 @import './color.scss';
+@import './shared.scss';
 
+// A form or question in the modal, drawn as a large card
 .form-outer-container {
-    background-color: $tertiary-background;
-    padding: 2rem;
-    border-radius: 15px;
-    color: $gray-text;
-    white-space: pre-wrap;
+    padding: 2rem 1.75rem 1.75rem;
+    border-radius: $radius-large;
+    box-shadow: $shadow-raised;
+    @include top-band(8px, $surface);
 
     h3 {
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        word-break: break-all;
-    }
-
-    h3::after {
-        content: '';
-        width: 70%;
-        border: 2px $gray-outline solid;
-        border-image-slice: 1;
-        border-radius: 50%;
-        margin: 0.3em 0;
-    }
-
-    h3.pink::after {
-        border-image-source: $primary-gradient;
-    }
-
-    h3.green::after {
-        border-image-source: $green-gradient;
-    }
-
-    h3.yellow::after {
-        border-image-source: $yellow-gradient;
-    }
-
-    h3.blue::after {
-        border-image-source: $blue-gradient;
+        @include display-font(1.5rem);
+        padding-right: 2.5rem;
+        margin-bottom: 1.25rem;
     }
 }
 
 .form-inner-container {
     display: flex;
     flex-direction: column;
-    row-gap: 1.5em;
     align-items: flex-end;
-    background-color: inherit;
+    gap: 1.5rem;
 }
 
 .form-body {
-    width: 100%;
     display: grid;
-    grid-template-columns: 1fr 3fr;
-    column-gap: 1em;
-    row-gap: 0.5em;
+    width: 100%;
+    gap: 0.35rem;
+
+    > :not(label):not(:last-child) {
+        margin-bottom: 0.9rem;
+    }
 }
 
 label {
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    transition: 0.3s;
-}
-
-input {
-    transition: 0.3s;
-}
-
-textarea {
-    resize: vertical;
-    min-height: 3rem;
-    overflow: hidden;
+    font-weight: 600;
 }
 
 input[type='text'],
 textarea,
 select {
     width: 100%;
-    font-size: 1rem;
-    border-radius: 15px;
-    padding: 0.5em;
-    border: 2px $gray-outline solid;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid $line-strong;
+    border-radius: $radius-small;
+    background-color: $surface;
+    color: $ink;
+    font: inherit;
+    transition: border-color $quick;
+
+    &::placeholder {
+        color: $ink-soft;
+    }
+
+    &:hover {
+        border-color: $ink-soft;
+    }
 
     &:focus {
-        border: 2px $gray-outline-solid solid;
-        outline: unset;
+        border-color: $primary;
+        outline: 3px solid $primary-line;
+        outline-offset: 0;
     }
 
-    &.ng-invalid.ng-touched {
-        border: 2px $red-warn solid;
+    &.ng-invalid.ng-touched,
+    .ng-submitted &.ng-invalid {
+        border-color: $danger;
     }
 }
 
-option {
-    border: 2px red solid;
+textarea {
+    min-height: 5rem;
+    resize: vertical;
 }
 
+label:has(+ .ng-invalid.ng-touched),
+.ng-submitted label:has(+ .ng-invalid, + div input.ng-invalid) {
+    color: $danger;
+}
+
+// An on/off switch
 input[type='checkbox'] {
+    position: relative;
+    flex: none;
+    width: 2.75rem;
+    height: 1.6rem;
+    margin: 0;
+    border-radius: 1rem;
+    background: $line-strong;
     appearance: none;
     cursor: pointer;
-    position: relative;
-    border: 2px $gray-outline solid;
-    background-color: white;
-    width: 4em;
-    min-width: 4em;
-    height: 2em;
-    border-radius: 15px;
+    transition: background $quick;
 
     &::before {
-        transition: 0.4s;
-        content: '';
         position: absolute;
-        top: 0.075em;
-        left: 0.15em;
-        height: 1.6em;
-        width: 1.6em;
-        border-radius: 15px;
-        background: $gray-outline-solid;
+        top: 0.2rem;
+        left: 0.2rem;
+        width: 1.2rem;
+        height: 1.2rem;
+        border-radius: 50%;
+        background: $surface;
+        content: '';
+        transition: transform $quick;
     }
 
-    &:checked::before {
-        left: 2em;
-        background: $primary-background;
-    }
-}
+    &:checked {
+        background: $primary;
 
-// invalid value handling
-form.ng-submitted.ng-invalid {
-    label:has(+ input[type='text'].ng-invalid, + textarea.ng-invalid, + div input.ng-invalid) {
-        color: $red-warn;
-    }
-
-    input[type='text'].ng-invalid,
-    input[type='radio'].ng-invalid,
-    textarea.ng-invalid {
-        border: 2px $red-warn solid;
+        &::before {
+            transform: translateX(1.15rem);
+        }
     }
 }
 
-label:has(+ input[type='text'].ng-invalid.ng-touched, + textarea.ng-invalid.ng-touched) {
-    color: $red-warn;
-}
-// end: invalid value handling
-
+// Group color swatches
 .color-radio-button-container {
     display: flex;
-    justify-content: space-around;
-    align-items: center;
     flex-wrap: wrap;
+    gap: 0.75rem;
 
     input[type='radio'] {
+        width: 3.25rem;
+        height: 3.25rem;
+        margin: 0;
+        border: 4px solid $surface;
+        border-radius: $radius;
+        background: var(--tone);
+        box-shadow: 0 0 0 2px $line;
         appearance: none;
-        border: 2px $gray-outline solid;
-        border-radius: 7px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
         cursor: pointer;
+        transition: box-shadow $quick;
+
+        &:hover {
+            box-shadow: 0 0 0 2px $line-strong;
+        }
 
         &:checked {
-            border-color: $gray-text;
+            box-shadow: 0 0 0 3px $ink;
         }
 
-        &:after {
-            flex-grow: 1;
-            appearance: initial;
-            content: '';
-            display: inline-block;
-            height: 3em;
-            width: 3em;
-            border: 10px white solid;
-            border-radius: 7px;
+        .ng-submitted &.ng-invalid {
+            box-shadow: 0 0 0 2px $danger;
         }
+    }
+}
 
-        &.pink:after {
-            background: $primary-gradient;
-        }
-
-        &.green:after {
-            background: $green-gradient;
-        }
-
-        &.yellow:after {
-            background: $yellow-gradient;
-        }
-
-        &.blue:after {
-            background: $blue-gradient;
-        }
+@media (max-width: 600px) {
+    .form-outer-container {
+        padding: 1.75rem 1.25rem 1.25rem;
     }
 }

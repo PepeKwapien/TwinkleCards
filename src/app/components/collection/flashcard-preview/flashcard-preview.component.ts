@@ -6,6 +6,7 @@ import {
     getBacksideFlashcardHeader,
     getBacksideFlashcardBody
 } from 'src/app/helpers/flashcard.helper';
+import { isFlipClick } from 'src/app/helpers/flip.helper';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { IFlashcardWithFlipState } from 'src/app/types/flashcard-with-flip-state.type';
 import { CollectionRepositoryService } from 'src/app/services/collection-repository/collection-repository.service';
@@ -63,6 +64,22 @@ export class FlashcardPreviewComponent implements OnInit {
         return getBacksideFlashcardBody(this.flashcard);
     }
 
+    public get flipText() {
+        return this._languageService.languageResouce.flip;
+    }
+
+    public get editText() {
+        return this._languageService.languageResouce.edit;
+    }
+
+    public get deleteText() {
+        return this._languageService.languageResouce.delete;
+    }
+
+    public get learnedText() {
+        return this._languageService.languageResouce.learned;
+    }
+
     constructor(
         private _modalService: ModalService,
         private _collectionRepository: CollectionRepositoryService,
@@ -90,6 +107,12 @@ export class FlashcardPreviewComponent implements OnInit {
 
         if (result) {
             await this._collectionRepository.deleteFlashcard(this.collectionId, this.flashcard);
+        }
+    }
+
+    public onCardClick($event: Event): void {
+        if (isFlipClick($event)) {
+            this.flip();
         }
     }
 

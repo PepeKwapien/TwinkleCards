@@ -18,6 +18,10 @@ export class CollectionGroupsComponent {
         return this._authService.user$;
     }
 
+    public get yourCollectionsText(): string {
+        return this._languageService.languageResouce.yourCollections;
+    }
+
     public get newCollectionGroupText(): string {
         return this._languageService.languageResouce.newCollectionGroupButton;
     }

@@ -1,63 +1,78 @@
-@import '/src/styles/utils.scss';
+@import '/src/styles/color.scss';
+@import '/src/styles/shared.scss';
+
+:host {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
 
 .navbar-container {
     display: flex;
     justify-content: center;
-    align-items: center;
-    position: sticky;
-    top: 0em;
-    left: 0;
-
     height: $navbar-height;
+    padding: 0 1.5rem;
+    background: $dusk;
+    color: $dusk-text;
+}
 
-    background-color: hsl(0, 0%, 95%);
-    box-shadow: 3px 3px 5px rgba(128, 128, 128, 0.486);
-    z-index: 2;
+.navbar-content-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    max-width: calc(#{$max-width} - 3rem);
+}
 
-    & * {
-        color: black;
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.logo {
+    @include display-font(1.4rem);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: $radius-small;
+    color: $surface;
+    text-decoration: none;
+
+    img {
+        width: 2.4rem;
+        height: 2.4rem;
+        transition: transform 0.35s ease;
+    }
+
+    &:hover img {
+        transform: rotate(-10deg) scale(1.08);
+    }
+}
+
+.icon-button {
+    margin-left: -0.5rem;
+    color: $dusk-text;
+
+    &:hover {
+        background: $dusk-raised;
+        color: $surface;
     }
 }
 
 @media (max-width: 600px) {
     .navbar-container {
         height: $navbar-height-600;
+        padding: 0 1rem;
     }
-}
 
-.navbar-content-container {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    max-width: $max-width;
-}
+    .logo {
+        font-size: 1.15rem;
 
-.navbar-search-auth {
-    max-width: 60%;
-    display: flex;
-    align-items: center;
-    column-gap: 1.5em;
-}
-
-.logo-container {
-    position: relative;
-}
-
-.logo-container .back-button {
-    position: absolute;
-    left: -3em;
-    top: 50%;
-    transform: translateY(-50%);
-    height: 100%;
-}
-
-@media (max-width: 600px) {
-    .logo-container .back-button {
-        left: -2em;
-
-        & img {
-            height: 20px;
+        img {
+            width: 2rem;
+            height: 2rem;
         }
     }
 }

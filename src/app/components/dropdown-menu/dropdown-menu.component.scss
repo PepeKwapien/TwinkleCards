@@ -1,101 +1,68 @@
 @import '/src/styles/color.scss';
 @import '/src/styles/shared.scss';
 
-* {
-    font-size: inherit;
-}
-
-.arrow-icon {
-    height: 24px;
-    transition: 0.3s;
-}
-
-$borderWidth: 3px;
-
 .dropdown-container {
-    width: 100%;
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    margin: 0;
 }
 
+// Takes its colors from the surface it is on
 .dropdown-button {
-    width: 100%;
-    padding: 0.5em;
     display: flex;
     align-items: center;
-    column-gap: 0.3em;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    border-radius: $radius-small;
+    white-space: nowrap;
+    transition: background $quick;
 
-    border: $borderWidth transparent solid;
-    border-bottom: unset;
-    border-radius: 5px;
-    border-bottom: unset;
-
+    &:hover,
     .active > & {
-        border: $borderWidth $primary-background solid;
-        border-bottom: unset;
-        border-bottom-left-radius: unset;
-        border-bottom-right-radius: unset;
-        background: $tertiary-background;
-
-        @include darken-on-hover-active;
+        background: hsla(280, 40%, 60%, 0.18);
     }
 }
 
 .dropdown-options {
-    box-sizing: border-box;
     position: absolute;
-    display: flex;
-    flex-direction: column;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    transform: scaleY(0);
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 1;
+    display: grid;
+    min-width: max(100%, 10rem);
+    padding: 0.35rem;
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: $surface;
+    box-shadow: $shadow-raised;
+    color: $ink;
     opacity: 0;
-    transform-origin: top;
-    transition: 0.2s;
-    border: $borderWidth transparent solid;
+    transform: translateY(-6px);
+    visibility: hidden;
+    transition: opacity $quick, transform $quick, visibility $quick;
 
     .active > & {
-        transform: scaleY(100%);
         opacity: 1;
-        z-index: 1;
-        border-radius: 5px;
-        border: $borderWidth $primary-background solid;
-        border-top: unset;
-        border-top-left-radius: unset;
-        border-top-right-radius: unset;
-    }
-
-    & > * {
-        padding: 0.5rem 0;
-
-        &:not(.dropdown-option-selected) {
-            background: $tertiary-background;
-        }
-
-        &.dropdown-option-selected {
-            background-color: $primary-background-less-vibrant;
-            & img {
-                filter: unset;
-            }
-        }
-
-        .active & {
-            border-top: $borderWidth $primary-background-transparent solid;
-            @include darken-on-hover-active;
-        }
-    }
-
-    & > *:last-child {
-        border-bottom-left-radius: 3px;
-        border-bottom-right-radius: 3px;
+        transform: none;
+        visibility: visible;
     }
 }
 
 .dropdown-menu-option {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    padding: 0.55rem 0.75rem;
+    border-radius: $radius-small;
+    white-space: nowrap;
+
+    &:hover {
+        background: $page;
+    }
+
+    &:focus-visible {
+        outline-color: $primary;
+    }
+
+    &.dropdown-option-selected {
+        background: $primary-soft;
+        color: $primary;
+        font-weight: 650;
+    }
 }

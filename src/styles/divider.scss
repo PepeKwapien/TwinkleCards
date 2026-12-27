@@ -1,0 +1,33 @@
+@import './color.scss';
+@import './shared.scss';
+
+// A tabbed divider from a card box: a tab with the group's name on a panel in the group's color
+.divider-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.divider-tab {
+    @include display-font(1.15rem, 650);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.5rem 1.1rem 0.4rem;
+    border-radius: $radius $radius 0 0;
+    background: var(--tone);
+    color: $ink;
+    overflow-wrap: anywhere;
+}
+
+.divider-body {
+    min-height: 4px;
+    border-radius: 0 $radius-large $radius-large $radius-large;
+    @include top-band(4px, var(--tone-soft));
+}
+
+.divider-body-without-tab {
+    border-radius: $radius-large;
+}

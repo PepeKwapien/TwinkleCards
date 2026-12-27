@@ -1,15 +1,29 @@
 @import '/src/styles/color.scss';
+@import '/src/styles/shared.scss';
 
-.flashcard-form-buttons-container {
+.flip-card {
     width: 100%;
-    display: flex;
-    justify-content: space-between;
 }
 
-.flashcard-form-flip-icon {
-    width: 2rem;
+.flashcard-form-side {
+    padding: 1.25rem;
+    border: 1px solid var(--tone-line);
+    border-radius: $radius;
+    background: $surface;
+
+    &.flip-card-back {
+        background: var(--tone-soft);
+    }
+}
+
+.flashcard-form-buttons-container {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
 }
 
 .ng-submitted .otherside-invalid {
-    filter: invert(31%) sepia(39%) saturate(3944%) hue-rotate(341deg) brightness(81%) contrast(102%);
+    border-color: $danger;
+    background: $danger-soft;
+    color: $danger;
 }

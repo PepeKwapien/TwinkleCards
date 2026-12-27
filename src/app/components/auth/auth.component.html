@@ -1,10 +1,10 @@
 @if (!isUserAuthenticated) {
-    <button class="login-button" (click)="signWithGooglePopup()">
-        {{ signInText }}<img src="./assets/google.png" alt="Google logo" class="user-icon inverted-black-icon" />
+    <button class="button button-on-dusk login-button" (click)="signWithGooglePopup()">
+        <span class="icon icon-google"></span>{{ signInText }}
     </button>
 } @else {
     <div class="user-outer-container">
-        <span>{{ hiText }},</span>
+        <span class="hi">{{ hiText }},</span>
         <app-dropdown-menu [properties]="userDropdownOptions" (optionClicked)="signOut()"></app-dropdown-menu>
     </div>
 }

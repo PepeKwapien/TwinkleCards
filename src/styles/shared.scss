@@ -1,38 +1,29 @@
-@mixin collection-group-header() {
-    border-bottom: unset;
-    border-left: unset;
-    border-radius: 15px;
-    border-top-left-radius: 10px;
-    border-bottom-left-radius: 10px;
-    padding: 0.3em 1em;
+// Values and mixins only, so that components can import this file without repeating any CSS.
+
+$font-display: 'Gabarito', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', Meiryo, system-ui, sans-serif;
+$font-text: 'Atkinson Hyperlegible Next', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', Meiryo, system-ui, sans-serif;
+
+$navbar-height: 4rem;
+$navbar-height-600: 3.5rem;
+$max-width: 1200px;
+
+$radius-small: 10px;
+$radius: 14px;
+$radius-large: 18px;
+
+$shadow: 0 1px 2px hsla(265, 45%, 17%, 0.08), 0 6px 14px -8px hsla(265, 45%, 17%, 0.28);
+$shadow-raised: 0 2px 4px hsla(265, 45%, 17%, 0.08), 0 16px 28px -12px hsla(265, 45%, 17%, 0.38);
+
+$quick: 0.18s ease;
+
+// A crisp edge in the group's color. A thick border-top would taper off at the rounded corners.
+@mixin top-band($height, $fill) {
+    background: linear-gradient(var(--tone) $height, $fill 0);
 }
 
-.collection-group-header-text-margin {
-    margin: 0.2em 0;
-}
-
-@mixin darken-on-hover-active {
-    transition: 0.3s;
-    filter: brightness(100%);
-
-    &:hover {
-        filter: brightness(95%);
-    }
-
-    &:active {
-        filter: brightness(90%);
-    }
-}
-
-@mixin lighten-on-hover-active {
-    transition: 0.3s;
-    filter: brightness(100%);
-
-    &:hover {
-        filter: brightness(105%);
-    }
-
-    &:active {
-        filter: brightness(110%);
-    }
+@mixin display-font($size, $weight: 700) {
+    font-family: $font-display;
+    font-size: $size;
+    font-weight: $weight;
+    line-height: 1.2;
 }

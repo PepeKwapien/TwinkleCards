@@ -12,14 +12,12 @@ import { FlashcardFormComponent } from 'src/app/components/flashcard-form/flashc
 import { CreateTranslationFlashcardFormComponent } from 'src/app/components/flashcard-form/translation-flashcard-form/create-translation-flashcard-form/create-translation-flashcard-form.component';
 import { EditTranslationFlashcardFormComponent } from 'src/app/components/flashcard-form/translation-flashcard-form/edit-translation-flashcard-form/edit-translation-flashcard-form.component';
 import { TranslationFlashcardFormComponent } from 'src/app/components/flashcard-form/translation-flashcard-form/translation-flashcard-form.component';
-import { MatchHeightDirective } from 'src/app/directives/matchHeight/match-height.directive';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
     declarations: [
         CollectionComponent,
         DefinitionFlashcardFormComponent,
-        MatchHeightDirective,
         FlashcardFormComponent,
         CreateDefinitionFlashcardFormComponent,
         TranslationFlashcardFormComponent,

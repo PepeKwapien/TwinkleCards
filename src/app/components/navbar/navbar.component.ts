@@ -1,23 +1,14 @@
-import { animate, style, transition, trigger } from '@angular/animations';
 import { Location } from '@angular/common';
 import { Component, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from 'src/app/services/auth/auth.service';
+import { LanguageService } from 'src/app/services/language/language.service';
 
 @Component({
     selector: 'app-navbar',
     templateUrl: './navbar.component.html',
     styleUrls: ['./navbar.component.scss'],
-    animations: [
-        trigger('arrow', [
-            transition(':enter', [
-                style({ opacity: 0, transform: 'translateX(-100%) translateY(-50%)' }),
-                animate('0.3s', style({ opacity: 1, transform: 'translateX(0%) translateY(-50%)' }))
-            ]),
-            transition(':leave', [animate('0.3s', style({ opacity: 0, transform: 'translateX(-100%) translateY(-50%)' }))])
-        ])
-    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
@@ -33,7 +24,16 @@ export class NavbarComponent implements OnDestroy {
         return this._authService.isUserAuthenticated ? '/home' : '/';
     }
 
-    constructor(private _router: Router, private _location: Location, private _authService: AuthService) {
+    public get backText(): string {
+        return this._languageService.languageResouce.back;
+    }
+
+    constructor(
+        private _router: Router,
+        private _location: Location,
+        private _authService: AuthService,
+        private _languageService: LanguageService
+    ) {
         this._navigationSub = this._router.events.subscribe((event) => {
             if (event instanceof NavigationEnd) {
                 this._routingHistory.push(event.urlAfterRedirects);

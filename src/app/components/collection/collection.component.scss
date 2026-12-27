@@ -1,207 +1,152 @@
 @import '/src/styles/color.scss';
 @import '/src/styles/shared.scss';
 
-.collection-container {
+.collection-summary {
     display: flex;
-    flex-direction: column;
-    row-gap: 1.5rem;
+    gap: 2rem;
+    padding: 1.5rem;
 }
 
-.collection-public-mark {
-    font-size: 0.9rem;
-}
-
-.collection-title {
-    word-break: break-all;
-    margin: 0 0 1.1rem 0;
+.collection-details {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
 }
 
 .collection-description {
+    max-width: 70ch;
     white-space: break-spaces;
-    line-height: 1.5rem;
-    margin: 1rem 0;
 }
 
 .collection-information {
     display: flex;
-    column-gap: 1rem;
-
-    & > p {
-        margin: 0;
-    }
-
-    & .collection-information-bold {
-        font-weight: 1000;
-    }
-}
-
-.collection-body-controls {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1.5rem;
-    column-gap: 1rem;
-    & > * {
-        column-gap: 1rem;
-    }
-
-    img {
-        height: 2rem;
-    }
-
-    &::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        bottom: -1em;
-        width: 100%;
-        border: 2px $gray-outline solid;
-        border-radius: 50%;
-    }
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    color: var(--tone-ink);
 }
 
 .collection-body-primary-controls {
     display: flex;
-    justify-content: start;
-    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
 }
 
 .collection-body-marked-controls {
-    display: flex;
-    justify-content: start;
-    align-items: center;
-}
+    display: grid;
+    flex: 0 0 17rem;
+    align-content: start;
+    gap: 0.75rem;
+    align-self: start;
+    padding: 1rem 1.15rem;
+    border-radius: $radius;
+    background: $surface;
 
-.collection-show-marked-container {
-    display: flex;
-    flex-direction: column;
-    label {
-        font-size: 0.9rem !important;
-        justify-content: center;
-    }
-
-    img {
-        height: 16px;
+    .button-link {
+        justify-self: start;
     }
 }
 
-.collection-clear-all-marked-button {
-    img {
-        height: 16px;
-    }
-    background-color: whitesmoke;
-    display: flex;
-    justify-content: center;
-    align-self: center;
-    border: 2px $primary-background solid;
-    padding: 0.75em;
-    border-radius: 15px;
-
-    &:not(:disabled) {
-        @include darken-on-hover-active;
-    }
-
-    &:disabled {
-        border-color: $gray-outline-solid;
-        cursor: default;
-    }
-}
-
-.collection-body-secondary-controls {
+.collection-marked-row {
     display: flex;
     align-items: center;
-    flex: 1;
+    justify-content: space-between;
 }
 
-.search-input {
-    flex: 1;
-}
-
-:host ::ng-deep .collection-body {
+.collection-marked-label {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: flex-start;
-    column-gap: 4%;
-    row-gap: 1.5rem;
-    & > * {
-        height: fit-content;
-        min-height: 10rem;
-        width: 22%;
-    }
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
 
-    & .flashcard-container {
-        min-height: 10rem;
+    .icon {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: $star;
     }
 }
 
-.sort-icon-padding {
-    padding: 0 0.5em;
-}
+.collection-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1.75rem 0 1.25rem;
 
-.sort-option-icons {
-    display: inline-flex;
-    & img {
-        width: 20px;
+    app-search-input {
+        flex: 0 1 24rem;
+        min-width: 0;
     }
 }
 
-.collection-marked-icon {
-    margin-left: 0.3em;
+.collection-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 1.25rem;
 }
 
-@media (max-width: 900px) {
-    :host ::ng-deep .collection-body {
-        row-gap: 1.5rem;
-        column-gap: 2%;
-        & > * {
-            min-height: 7rem;
-            width: 32%;
-        }
-
-        & .flashcard-container {
-            min-height: 7rem;
-        }
-    }
+app-flashcard-preview {
+    min-height: 12.5rem;
 }
 
-@media (max-width: 600px) {
-    .collection-title {
-        font-size: 1.2rem;
-    }
+.collection-message {
+    display: grid;
+    gap: 0.5rem;
+    padding: 4rem 1rem;
+    color: $ink-soft;
+    font-size: 1.15rem;
+    text-align: center;
+    justify-items: center;
 
-    .collection-description {
-        font-size: 0.9rem;
-    }
-
-    .collection-information {
-        font-size: 0.9rem;
-    }
-
-    .collection-body-controls {
-        display: block;
-    }
-
-    .collection-body-marked-controls {
-        margin-top: 1rem;
-    }
-
-    :host ::ng-deep .collection-body {
-        row-gap: 1.5rem;
-        & > * {
-            min-height: 7rem;
-            width: 48%;
-        }
-
-        & .flashcard-container {
-            min-height: 7rem;
-        }
+    .icon {
+        width: 3.5rem;
+        height: 3.5rem;
+        color: $star;
     }
 }
 
 .increase-limit-button {
-    margin: auto;
-    background-color: $tertiary-background;
-    padding: 1rem !important;
+    display: flex;
+    margin: 2rem auto 0;
+}
+
+@media (max-width: 800px) {
+    .collection-summary {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .collection-body-marked-controls {
+        flex: none;
+        align-self: stretch;
+    }
+}
+
+@media (max-width: 600px) {
+    .collection-summary {
+        padding: 1.15rem 1rem 1rem;
+    }
+
+    .collection-body-primary-controls .button {
+        flex: 1 1 auto;
+
+        &:first-child {
+            flex-basis: 100%;
+        }
+    }
+
+    .collection-toolbar {
+        gap: 0.5rem;
+    }
+
+    .collection-body {
+        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        gap: 0.75rem;
+    }
+
+    app-flashcard-preview {
+        min-height: 11rem;
+    }
 }

@@ -1,4 +1,5 @@
 import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { LanguageService } from './services/language/language.service';
 
 @Component({
     selector: 'app-root',
@@ -9,5 +10,10 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 })
 export class AppComponent {
     title = 'TwinkleCards';
-}
 
+    public get contactText(): string {
+        return this._languageService.languageResouce.contact;
+    }
+
+    constructor(private _languageService: LanguageService) {}
+}

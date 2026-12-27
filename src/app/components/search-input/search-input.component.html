@@ -1,11 +1,19 @@
-<div class="search-input-container" [ngClass]="{ active: isActive }">
-    <input class="search-input" type="text" [formControl]="formControl" #input (keypress)="onKeyPress($event)" />
-    <button class="empty-button round-button" (click)="onIconClick()" #button>
-        @if (!(sendWithEnter && isActive)) {
-            <img class="grayed-icon" src="./assets/search.svg" #search />
-        }
-        @if (sendWithEnter && isActive) {
-            <img class="grayed-icon" src="./assets/send.svg" #send />
-        }
-    </button>
+<div class="search-input-container">
+    <span class="icon icon-search"></span>
+    <input
+        type="text"
+        autocomplete="off"
+        [formControl]="formControl"
+        [placeholder]="searchText"
+        [attr.aria-label]="searchText"
+        (keydown.enter)="onEnter($event)" />
+    @if (sendWithEnter) {
+        <button class="icon-button" (click)="onEnter($event)" [attr.aria-label]="searchText">
+            <span class="icon icon-send"></span>
+        </button>
+    } @else if (formControl.value) {
+        <button class="icon-button" (click)="clear()" [attr.aria-label]="closeText">
+            <span class="icon icon-close"></span>
+        </button>
+    }
 </div>

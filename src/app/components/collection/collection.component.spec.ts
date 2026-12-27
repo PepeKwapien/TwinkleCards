@@ -3,6 +3,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
+import { UserDocument } from 'src/app/models/documents/user.document';
 import { CollectionModule } from 'src/app/modules/collection/collection.module';
 import {
     createDefinitionFlashcard,
@@ -72,6 +73,27 @@ describe('CollectionComponent', () => {
         expect(visibleIds()).toEqual(['2']);
         fixture.componentInstance.showMarked = true;
         expect(visibleIds()).toEqual(['1', '2']);
+    });
+
+    it('counts only marked flashcards that still exist', async () => {
+        await render('definition', cards(), ['1', 'deleted']);
+
+        expect(fixture.componentInstance.markedCount).toBe(1);
+    });
+
+    it('takes the name and color of its group, for the owner only', async () => {
+        const user = new UserDocument('Owner', null, null, new Date(), new Date());
+        user.collectionGroups.push({ name: 'Animals', color: 'green', collections: [{ id: 'c1', name: 'Deck' }] });
+
+        const fakes = await render('definition', cards());
+        fakes.user$.next(user);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('main.green .divider-tab').textContent).toContain('Animals');
+
+        TestBed.resetTestingModule();
+        (await render('definition', cards(), [], null)).user$.next(user);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('.divider-tab')).toBeNull();
     });
 
     it('shows visitors every flashcard and no owner controls', async () => {

@@ -1,53 +1,55 @@
 @if (collectionGroup !== undefined) {
-    <button
-        class="collection-group-header light-box-shadow empty-button"
-        [class]="collectionGroup.color"
-        (click)="toggleCollections()">
-        <h1 class="header-text collection-group-header-text-margin">
-            <img src="./assets/expand_more.svg" class="arrow-icon" [ngClass]="{ 'icon-rotated-180': !collectionsCollapsed }" />{{
-                collectionGroup.name
-            }}
-        </h1>
-        <div class="collection-group-header-controls">
-            <button class="empty-button">
-                <img src="./assets/edit.svg" class="hover-icon" (click)="openModal($event, editCollectionGroupForm)" />
-            </button>
-            <button class="empty-button">
-                <img src="./assets/delete.svg" class="hover-icon" (click)="deleteGroup($event)" />
-            </button>
+    <section [class]="collectionGroup.color">
+        <header class="divider-header">
+            <h2>
+                <button class="divider-tab" (click)="toggleCollections()" [attr.aria-expanded]="!collectionsCollapsed">
+                    <span class="icon icon-expand_more" [ngClass]="{ 'icon-rotated-270': collectionsCollapsed }"></span>
+                    <span class="collection-group-name">{{ collectionGroup.name }}</span>
+                    <span class="collection-group-count">{{ collectionGroup.collections.length }}</span>
+                </button>
+            </h2>
+            <div class="collection-group-controls">
+                <button
+                    class="icon-button"
+                    (click)="openModal(editCollectionGroupForm)"
+                    [attr.aria-label]="editText + ': ' + collectionGroup.name">
+                    <span class="icon icon-edit"></span>
+                </button>
+                <button
+                    class="icon-button icon-button-danger"
+                    (click)="deleteGroup()"
+                    [attr.aria-label]="deleteText + ': ' + collectionGroup.name">
+                    <span class="icon icon-delete"></span>
+                </button>
+            </div>
+        </header>
+        <div class="divider-body collection-group-body" [ngClass]="{ 'collection-group-collapsed': collectionsCollapsed }">
+            <div class="collection-grid">
+                @for (collection of collectionGroup.collections; track collection) {
+                    <article class="deck">
+                        <a class="deck-top" [routerLink]="'/' + collection.id">{{ collection.name }}</a>
+                        <div class="deck-controls">
+                            <button
+                                class="icon-button"
+                                (click)="openEditCollectionModal(collection, editCollectionForm)"
+                                [attr.aria-label]="editText + ': ' + collection.name">
+                                <span class="icon icon-edit"></span>
+                            </button>
+                            <button
+                                class="icon-button icon-button-danger"
+                                (click)="confirmCollectionDelete(collection)"
+                                [attr.aria-label]="deleteText + ': ' + collection.name">
+                                <span class="icon icon-delete"></span>
+                            </button>
+                        </div>
+                    </article>
+                }
+                <button class="deck-new" (click)="openCreateCollectionModal(collectionForm)">
+                    <span class="icon icon-add-circle"></span>{{ newCollectionText }}
+                </button>
+            </div>
         </div>
-    </button>
-    <div #collectionsGrid class="collection-grid" [ngClass]="{ 'collection-grid-collapsed': collectionsCollapsed }">
-        @for (collection of collectionGroup.collections; track collection; let index = $index) {
-            <button
-                class="collection-box existing-collection light-box-shadow empty-button slide-from-left-and-scale-enter"
-                [style.animation-delay]="indexOnScreen * 0.1 + 0.1 * index + 's'"
-                [class]="collectionGroup.color"
-                [routerLink]="'/' + collection.id">
-                <div class="collection-group-action-buttons-container">
-                    <button class="empty-button">
-                        <img
-                            src="./assets/edit.svg"
-                            (click)="openEditCollectionModal($event, collection, editCollectionForm)"
-                            class="grayed-icon-hover" />
-                    </button>
-                    <button class="empty-button">
-                        <img
-                            src="./assets/delete.svg"
-                            (click)="confirmCollectionDelete($event, collection)"
-                            class="grayed-icon-hover" />
-                    </button>
-                </div>
-                {{ collection.name }}
-            </button>
-        }
-        <button
-            class="add-new-collection-box collection-box light-box-shadow empty-button slide-from-left-and-scale-enter"
-            [style.animation-delay]="indexOnScreen * 0.1 + 0.1 * collectionGroup.collections.length + 's'"
-            (click)="openCreateCollectionModal(collectionForm)">
-            <img class="grayed-icon" src="./assets/add-circle.svg" />
-        </button>
-    </div>
+    </section>
 }
 
 <ng-template #collectionForm><app-create-collection-form></app-create-collection-form> </ng-template>

@@ -1,8 +1,8 @@
 <form class="form-inner-container" [formGroup]="formGroup" (ngSubmit)="callback($event)">
     <div class="form-body">
-        <label for="collection-name">{{ nameText }}:</label>
+        <label for="collection-name">{{ nameText }}</label>
         <input id="collection-name" type="text" formControlName="name" autocomplete="off" />
-        <label for="collection-description">{{ descriptionText }}:</label>
+        <label for="collection-description">{{ descriptionText }}</label>
         <textarea
             id="collection-description"
             formControlName="description"
@@ -11,44 +11,30 @@
         <!-- <label for="collection-public">Public:</label>
         <input type="checkbox" name="public" id="collection-public" formControlName="isPublic" /> -->
         @if (!editForm) {
-            <label for="type">{{ collectionTypeText }}:</label>
+            <label for="definition">{{ collectionTypeText }}</label>
             <div class="collection-type-container">
-                <label>
+                <label class="collection-type-option">
                     <input type="radio" name="type" id="definition" value="definition" formControlName="type" />
-                    <div class="collection-type-option-container">
-                        <div class="collection-type-example-container">
-                            <h4>{{ termText }}</h4>
-                        </div>
-                        <img src="./assets/swap-horiz.svg" />
-                        <div class="collection-type-example-container">
-                            <p>{{ definitionText }}</p>
-                        </div>
-                    </div>
+                    <span class="collection-type-face"><strong>{{ termText }}</strong></span>
+                    <span class="icon icon-swap-horiz"></span>
+                    <span class="collection-type-face">{{ definitionText }}</span>
                 </label>
-                <label>
+                <label class="collection-type-option">
                     <input type="radio" name="type" id="translation" value="translation" formControlName="type" />
-                    <div class="collection-type-option-container">
-                        <div class="collection-type-example-container">
-                            <h4>{{ wordText }}</h4>
-                            <p>{{ exampleUseText }}</p>
-                        </div>
-                        <img src="./assets/swap-horiz.svg" />
-                        <div class="collection-type-example-container">
-                            <h4>{{ translationText }}</h4>
-                            <p>{{ translatedUseText }}</p>
-                        </div>
-                    </div>
+                    <span class="collection-type-face"><strong>{{ wordText }}</strong>{{ exampleUseText }}</span>
+                    <span class="icon icon-swap-horiz"></span>
+                    <span class="collection-type-face"><strong>{{ translationText }}</strong>{{ translatedUseText }}</span>
                 </label>
             </div>
         }
-        <label for="collection-name">{{ groupText }}:</label>
+        <label for="group">{{ groupText }}</label>
         <select name="group" id="group" formControlName="group">
             @for (group of collectionGroups; track group) {
                 <option [value]="group">{{ group }}</option>
             }
         </select>
     </div>
-    <button type="submit">
+    <button type="submit" class="button">
         <ng-container [ngTemplateOutlet]="buttonTemplate"></ng-container>
     </button>
 </form>

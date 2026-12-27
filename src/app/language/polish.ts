@@ -204,7 +204,88 @@ export class Polish implements ILanguareResource {
         return 'Fiszki';
     }
 
-    get show(): string {
-        return 'Pokaż';
+    get landingFlashcard(): { word: string; sentence: string; translation: string; translatedSentence: string } {
+        return {
+            word: '星',
+            sentence: '夜空に星がきらきら光る。',
+            translation: 'gwiazda',
+            translatedSentence: 'Na nocnym niebie migoczą gwiazdy.'
+        };
+    }
+
+    get landingFlashcardHint(): string {
+        return 'Śmiało, odwróć ją';
+    }
+
+    get yourCollections(): string {
+        return 'Twoje kolekcje';
+    }
+
+    get study(): string {
+        return 'Ucz się';
+    }
+
+    get flipAll(): string {
+        return 'Odwróć wszystkie';
+    }
+
+    get showLearned(): string {
+        return 'Pokaż opanowane';
+    }
+
+    get noSearchResults(): string {
+        return 'Żadna fiszka nie pasuje do wyszukiwania';
+    }
+
+    get sortNewestFirst(): string {
+        return 'Od najnowszych';
+    }
+
+    get sortOldestFirst(): string {
+        return 'Od najstarszych';
+    }
+
+    get flip(): string {
+        return 'Odwróć';
+    }
+
+    get learned(): string {
+        return 'Opanowane';
+    }
+
+    get previousFlashcard(): string {
+        return 'Poprzednia fiszka';
+    }
+
+    get nextFlashcard(): string {
+        return 'Następna fiszka';
+    }
+
+    get signinWithGoogle(): string {
+        return 'Zaloguj się przez Google';
+    }
+
+    get back(): string {
+        return 'Wróć';
+    }
+
+    get close(): string {
+        return 'Zamknij';
+    }
+
+    get edit(): string {
+        return 'Edytuj';
+    }
+
+    get delete(): string {
+        return 'Usuń';
+    }
+
+    get search(): string {
+        return 'Szukaj';
+    }
+
+    get contact(): string {
+        return 'Kontakt';
     }
 }

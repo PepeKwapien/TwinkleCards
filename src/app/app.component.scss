@@ -1,0 +1,31 @@
+@import '/src/styles/color.scss';
+
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+app-user-loading-guard {
+    flex: 1;
+}
+
+.app-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1.25rem 1rem;
+    border-top: 1px solid $line;
+    color: $ink-soft;
+    font-size: 0.9rem;
+
+    img {
+        width: 1.6rem;
+        height: 1.6rem;
+    }
+
+    a {
+        color: inherit;
+    }
+}

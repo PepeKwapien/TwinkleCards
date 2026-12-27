@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, Input, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { ICollectionReference } from 'src/app/models/documents/collection-reference.document';
 import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
 import { CollectionFormService } from 'src/app/services/collection-form/collection-form.service';
@@ -14,11 +14,8 @@ import { UserIdInterceptorService } from 'src/app/services/user-id-interceptor/u
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class CollectionGroupComponent implements AfterViewInit {
-    @ViewChild('collectionsGrid') collectionsGrid!: ElementRef;
-
+export class CollectionGroupComponent {
     @Input({ required: true }) collectionGroup!: IUserCollectionGroup;
-    @Input() indexOnScreen: number = 1;
 
     private _lastEditedCollection?: ICollectionReference;
     private _collectionsCollapsed: boolean;
@@ -31,6 +28,18 @@ export class CollectionGroupComponent implements AfterViewInit {
         return this._collectionsCollapsed;
     }
 
+    public get newCollectionText(): string {
+        return this._languageService.languageResouce.createCollectionTitle;
+    }
+
+    public get editText(): string {
+        return this._languageService.languageResouce.edit;
+    }
+
+    public get deleteText(): string {
+        return this._languageService.languageResouce.delete;
+    }
+
     constructor(
         private _modalService: ModalService,
         private _userIdInterceptorService: UserIdInterceptorService,
@@ -41,30 +50,15 @@ export class CollectionGroupComponent implements AfterViewInit {
         this._collectionsCollapsed = false;
     }
 
-    ngAfterViewInit(): void {
-        this._manageCollectionGridMaxHeight();
-    }
-
     public toggleCollections() {
         this._collectionsCollapsed = !this._collectionsCollapsed;
-        this._manageCollectionGridMaxHeight();
     }
 
-    private _manageCollectionGridMaxHeight(): void {
-        if (!this._collectionsCollapsed) {
-            this.collectionsGrid.nativeElement.style.maxHeight = this.collectionsGrid.nativeElement.scrollHeight + 'px';
-        } else {
-            this.collectionsGrid.nativeElement.style.maxHeight = 0;
-        }
-    }
-
-    public openModal($event: Event, modalTemplate: TemplateRef<Element>) {
-        $event.stopPropagation();
+    public openModal(modalTemplate: TemplateRef<Element>) {
         this._modalService.open(modalTemplate);
     }
 
-    public async deleteGroup($event: Event) {
-        $event.stopPropagation();
+    public async deleteGroup() {
         if (this.collectionGroup === undefined) {
             return;
         }
@@ -84,9 +78,7 @@ export class CollectionGroupComponent implements AfterViewInit {
         }
     }
 
-    public openEditCollectionModal($event: Event, collection: ICollectionReference, formTemplate: TemplateRef<Element>) {
-        $event.stopPropagation();
-
+    public openEditCollectionModal(collection: ICollectionReference, formTemplate: TemplateRef<Element>) {
         this._lastEditedCollection = collection;
         this._modalService.open(formTemplate);
     }
@@ -96,9 +88,7 @@ export class CollectionGroupComponent implements AfterViewInit {
         this._modalService.open(collectionGroupForm);
     }
 
-    public async confirmCollectionDelete($event: Event, collection: ICollectionReference) {
-        $event.stopPropagation();
-
+    public async confirmCollectionDelete(collection: ICollectionReference) {
         const result = await this._modalService.getConfirmation({
             title: this._languageService.languageResouce.getDeleteCollectionTitle(collection.name),
             description: this._languageService.languageResouce.deleteCollectionDescription,

@@ -1,21 +1,49 @@
-<div class="dissolve-animation-enter">
-    @for (landingPageComponent of landingPageComponents; track landingPageComponent) {
-        <ng-container *ngTemplateOutlet="titleAndDescription; context: { $implicit: landingPageComponent }"></ng-container>
-    }
-</div>
-
-<ng-template #titleAndDescription let-landingPageComponent>
-    <div class="landing-page-container">
-        <div class="landing-page-section-title-container">
-            <h1 class="landing-page-section-title observe-intersection text-shadow">{{ landingPageComponent.title }}</h1>
-        </div>
-        <p class="landing-page-section-description observe-intersection">{{ landingPageComponent.description }}</p>
-        <div class="landing-page-section-additional-container">
-            @for (additional of landingPageComponent.additional; track additional) {
-                <h2 class="landing-page-section-additional observe-intersection box-shadow">
-                    {{ additional }}
-                </h2>
+<main>
+    @for (section of landingPageComponents; track section; let first = $first, even = $even) {
+        <section
+            class="landing-page-container"
+            [ngClass]="{ 'landing-page-hero night-sky': first, 'landing-page-container-reversed': even && !first }">
+            <div class="landing-page-text">
+                <h1 class="landing-page-section-title">{{ section.title }}</h1>
+                <p class="landing-page-section-description">{{ section.description }}</p>
+                @if (first) {
+                    <button class="button button-star" (click)="signWithGooglePopup()">
+                        <span class="icon icon-google"></span>{{ signInText }}
+                    </button>
+                }
+            </div>
+            @if (first) {
+                <div class="landing-page-flashcard">
+                    <div
+                        class="flip-card"
+                        [ngClass]="{ 'flip-card-flipped': flashcardFlipped }"
+                        (click)="flipFlashcard($event)">
+                        <button class="flip-card-trigger" [attr.aria-label]="flipText"></button>
+                        <div class="flip-card-inner">
+                            <div class="flashcard flashcard-large flip-card-front">
+                                <div class="flashcard-content">
+                                    <p class="flashcard-header">{{ flashcard.word }}</p>
+                                    <p class="flashcard-body">{{ flashcard.sentence }}</p>
+                                </div>
+                            </div>
+                            <div class="flashcard flashcard-large flip-card-back">
+                                <div class="flashcard-content">
+                                    <p class="flashcard-header">{{ flashcard.translation }}</p>
+                                    <p class="flashcard-body">{{ flashcard.translatedSentence }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="landing-page-hint"><span class="icon icon-360"></span>{{ flashcardHint }}</p>
+                </div>
             }
-        </div>
-    </div>
-</ng-template>
+            @if (section.additional) {
+                <ul class="landing-page-section-additional" [ngClass]="first ? 'landing-page-list' : 'landing-page-hand'">
+                    @for (additional of section.additional; track additional; let index = $index) {
+                        <li [class]="first ? '' : handColors[index % handColors.length]">{{ additional }}</li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+</main>

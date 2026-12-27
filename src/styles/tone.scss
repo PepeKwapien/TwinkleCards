@@ -1,0 +1,12 @@
+@import './color.scss';
+
+// An element with a group color as its class sets the --tone variables for everything inside it.
+:root {
+    @include tone-variables($default-tone);
+}
+
+@each $name, $tone in $tones {
+    .#{$name} {
+        @include tone-variables($tone);
+    }
+}

@@ -1,7 +1,3 @@
-@media (max-width: 600px) {
-    .flashcard-container {
-        img {
-            height: 20px;
-        }
-    }
+:host {
+    display: block;
 }

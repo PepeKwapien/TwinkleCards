@@ -1,20 +1,20 @@
 <div #mainButton class="dropdown-container" [ngClass]="{ active: optionsExpanded }" (click)="toggleOptions()">
-    <button class="dropdown-button empty-button" [ngClass]="{ 'light-box-shadow': optionsExpanded }">
+    <button class="dropdown-button" [attr.aria-expanded]="optionsExpanded">
         {{ properties.mainButton }}
         @if (properties.mainButtonTemplate !== undefined) {
             <ng-container [ngTemplateOutlet]="properties.mainButtonTemplate"></ng-container>
         }
         @if (properties.showArrow) {
-            <img src="./assets/expand_more.svg" class="arrow-icon" [ngClass]="{ 'icon-rotated-180': optionsExpanded }" />
+            <span class="icon icon-expand_more" [ngClass]="{ 'icon-rotated-180': optionsExpanded }"></span>
         }
     </button>
-    <div #options class="dropdown-options" [ngClass]="{ 'light-box-shadow': optionsExpanded }">
+    <div #options class="dropdown-options">
         @for (option of properties.options; track option; let index = $index) {
             <button
-                class="empty-button dropdown-menu-option"
+                class="dropdown-menu-option"
                 (click)="emitValue(option.emitValue, index)"
-                [ngClass]="{ 'dropdown-option-selected': isOptionSelected(index) }">
-                <span>{{ option.display }}</span>
+                [ngClass]="{ 'dropdown-option-selected': properties.selectBehavior && isOptionSelected(index) }">
+                {{ option.display }}
                 @if (option.displayTemplate !== undefined) {
                     <ng-container [ngTemplateOutlet]="option.displayTemplate"></ng-container>
                 }

@@ -48,10 +48,6 @@ export class English implements ILanguareResource {
         return "You're doing great!";
     }
 
-    get show(): string {
-        return 'Show';
-    }
-
     get author(): string {
         return 'Author';
     }
@@ -205,5 +201,90 @@ export class English implements ILanguareResource {
                 additional: ['Browse collections of friends 🧐', 'Share your collections 📡', '...or keep them hidden 🙈']
             }
         ];
+    }
+
+    get landingFlashcard(): { word: string; sentence: string; translation: string; translatedSentence: string } {
+        return {
+            word: '星',
+            sentence: '夜空に星がきらきら光る。',
+            translation: 'star',
+            translatedSentence: 'Stars twinkle in the night sky.'
+        };
+    }
+
+    get landingFlashcardHint(): string {
+        return 'Go on, flip it';
+    }
+
+    get yourCollections(): string {
+        return 'Your collections';
+    }
+
+    get study(): string {
+        return 'Study';
+    }
+
+    get flipAll(): string {
+        return 'Flip all';
+    }
+
+    get showLearned(): string {
+        return 'Show learned';
+    }
+
+    get noSearchResults(): string {
+        return 'No flashcards match your search';
+    }
+
+    get sortNewestFirst(): string {
+        return 'Newest first';
+    }
+
+    get sortOldestFirst(): string {
+        return 'Oldest first';
+    }
+
+    get flip(): string {
+        return 'Flip';
+    }
+
+    get learned(): string {
+        return 'Learned';
+    }
+
+    get previousFlashcard(): string {
+        return 'Previous flashcard';
+    }
+
+    get nextFlashcard(): string {
+        return 'Next flashcard';
+    }
+
+    get signinWithGoogle(): string {
+        return 'Sign in with Google';
+    }
+
+    get back(): string {
+        return 'Back';
+    }
+
+    get close(): string {
+        return 'Close';
+    }
+
+    get edit(): string {
+        return 'Edit';
+    }
+
+    get delete(): string {
+        return 'Delete';
+    }
+
+    get search(): string {
+        return 'Search';
+    }
+
+    get contact(): string {
+        return 'Contact';
     }
 }

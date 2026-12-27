@@ -1,28 +1,25 @@
-<div class="flip-card enable-hover" [ngClass]="{ 'flip-card-flipped': flipped }">
+<div class="flip-card" [ngClass]="{ 'flip-card-flipped': flipped }" (click)="onCardClick($event)">
+    <button class="flip-card-trigger" [attr.aria-label]="flipText + ': ' + frontsideFlashcardHeader"></button>
     <div class="flip-card-inner">
-        <div class="flashcard-container light-box-shadow flip-card-front">
-            <ng-container [ngTemplateOutlet]="flashcardIcons"></ng-container>
-            <div class="flashcard-upper-text-container" appMatchHeight [elementToMatchHeight]="backsideUpper">
-                <div class="flashcard-upper-text">{{ frontsideFlashcardHeader }}</div>
-            </div>
-            <div class="flashcard-preview-lower-text-container">
-                <div class="flashcard-lower-text" appMatchHeight [elementToMatchHeight]="backsideLower">
-                    {{ frontsideFlashcardBody }}
-                </div>
-            </div>
-        </div>
-        <div class="flashcard-container light-box-shadow flip-card-back" #backside>
-            <ng-container [ngTemplateOutlet]="flashcardIcons"></ng-container>
-            <div class="flashcard-upper-text-container" #backsideUpper>
-                @if (backsideFlashcardHeader) {
-                    <div class="flashcard-upper-text">
-                        {{ backsideFlashcardHeader }}
-                    </div>
+        <div class="flashcard flip-card-front" [attr.inert]="flipped ? '' : null">
+            <div class="flashcard-content">
+                <p class="flashcard-header">{{ frontsideFlashcardHeader }}</p>
+                @if (frontsideFlashcardBody) {
+                    <p class="flashcard-body">{{ frontsideFlashcardBody }}</p>
                 }
             </div>
-            <div class="flashcard-preview-lower-text-container">
-                <div class="flashcard-lower-text" #backsideLower>{{ backsideFlashcardBody }}</div>
+            <ng-container [ngTemplateOutlet]="flashcardActions"></ng-container>
+        </div>
+        <div class="flashcard flip-card-back" [attr.inert]="flipped ? null : ''">
+            <div class="flashcard-content">
+                @if (backsideFlashcardHeader) {
+                    <p class="flashcard-header">{{ backsideFlashcardHeader }}</p>
+                }
+                @if (backsideFlashcardBody) {
+                    <p class="flashcard-body">{{ backsideFlashcardBody }}</p>
+                }
             </div>
+            <ng-container [ngTemplateOutlet]="flashcardActions"></ng-container>
         </div>
     </div>
 </div>
@@ -39,30 +36,30 @@
         [flashcard]="flashcard"></app-edit-translation-flashcard-form>
 </ng-template>
 
-<ng-template #flashcardIcons>
-    @if (isUserOwner) {
-        <button
-            class="empty-button flashcard-top-left-icon"
-            (click)="flashcardType == 'definition' ? openModal(definitionFlashcardForm) : openModal(translationFlashcardForm)">
-            <img src="./assets/edit.svg" class="grayed-icon-hover" />
-        </button>
-    }
-    @if (isUserOwner) {
-        <button class="empty-button flashcard-top-right-icon" (click)="deleteFlashcard()">
-            <img src="./assets/delete.svg" class="grayed-icon-hover" />
-        </button>
-    }
-    <button class="empty-button flashcard-bottom-left-icon" (click)="flip()">
-        <img src="./assets/360.svg" class="grayed-icon-hover" />
-    </button>
-    @if (isUserOwner) {
-        <button class="empty-button flashcard-bottom-right-icon overflow-visible" (click)="toggleMark()">
-            <img
-                src="./assets/check.svg"
-                [ngClass]="{
-                    'grayed-icon-hover': !isFlashcardMarked,
-                    'primary-color-icon-bordered': isFlashcardMarked,
-                }" />
-        </button>
-    }
+<ng-template #flashcardActions>
+    <div class="flashcard-actions">
+        @if (isUserOwner) {
+            <button
+                class="icon-button"
+                [attr.aria-label]="editText"
+                (click)="flashcardType == 'definition' ? openModal(definitionFlashcardForm) : openModal(translationFlashcardForm)">
+                <span class="icon icon-edit"></span>
+            </button>
+            <button class="icon-button icon-button-danger" [attr.aria-label]="deleteText" (click)="deleteFlashcard()">
+                <span class="icon icon-delete"></span>
+            </button>
+        }
+        <span class="icon icon-360"></span>
+        @if (isUserOwner) {
+            <button
+                class="icon-button star-button"
+                [class.is-learned]="isFlashcardMarked"
+                [attr.aria-pressed]="isFlashcardMarked"
+                [attr.aria-label]="learnedText"
+                [title]="learnedText"
+                (click)="toggleMark()">
+                <span class="icon" [ngClass]="isFlashcardMarked ? 'icon-star' : 'icon-star-outline'"></span>
+            </button>
+        }
+    </div>
 </ng-template>

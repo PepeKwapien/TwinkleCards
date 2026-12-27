@@ -1,13 +1,89 @@
-.flashcard-display-buttons {
-    display: flex;
-    column-gap: 2em;
-    padding: 0.75em 0;
+@import '/src/styles/color.scss';
+@import '/src/styles/shared.scss';
 
-    & img {
-        height: 2.5em;
+:host {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.study-progress {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .progress {
+        flex: 1;
+        background: $dusk-raised;
+    }
+
+    // Shows the position. Marigold would read as learned.
+    .progress-bar {
+        background: $dusk-text;
+    }
+
+    .icon-button {
+        color: $dusk-text;
+
+        &:hover {
+            background: $dusk-raised;
+        }
     }
 }
 
-.flashcard-display-icon-size {
-    height: 2em;
+// The next and previous card pass each other in the same grid cell
+.study-stage {
+    display: grid;
+
+    > * {
+        grid-area: 1 / 1;
+        min-width: 0;
+    }
+}
+
+.study-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+
+    .button {
+        min-width: 9rem;
+    }
+}
+
+.study-button {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: $dusk-raised;
+    color: $surface;
+    place-items: center;
+    transition: opacity $quick;
+
+    &:disabled {
+        opacity: 0.35;
+    }
+}
+
+.study-learned {
+    display: flex;
+    align-items: center;
+    justify-self: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border: 2px solid $dusk-raised;
+    border-radius: 2rem;
+    font-weight: 600;
+    transition: background $quick, border-color $quick;
+
+    &:hover,
+    &.is-learned {
+        border-color: $star;
+    }
+
+    .icon {
+        width: 1.3rem;
+        height: 1.3rem;
+    }
 }

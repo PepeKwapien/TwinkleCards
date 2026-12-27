@@ -1,23 +1,20 @@
 @if (user$ | async; as user) {
-    <div class="footer under-navbar-container">
+    <main class="page">
+        <header class="collection-groups-header">
+            <h1 class="page-title">{{ yourCollectionsText }}</h1>
+            <button class="button" (click)="openModal(collectionGroupForm)">
+                <span class="icon icon-add-circle"></span>{{ newCollectionGroupText }}
+            </button>
+        </header>
         <div class="collection-groups-container">
             @for (group of sortCollectionGroups(user.collectionGroups); track group; let index = $index) {
                 <app-collection-group
-                    class="slide-from-left-enter"
-                    [style.animation-delay]="index * 0.1 + 's'"
-                    [collectionGroup]="group"
-                    [indexOnScreen]="index"></app-collection-group>
+                    class="deal-animation-enter"
+                    [style.animation-delay]="index * 0.06 + 's'"
+                    [collectionGroup]="group"></app-collection-group>
             }
-            <button
-                class="add-new-collection-group-header light-box-shadow empty-button slide-from-left-enter"
-                [style.animation-delay]="user.collectionGroups.length * 0.1 + 's'"
-                (click)="openModal(collectionGroupForm)">
-                <h1 class="header-text collection-group-header-text-margin">
-                    <img class="grayed-icon" src="./assets/add-circle.svg" />{{ newCollectionGroupText }}
-                </h1>
-            </button>
         </div>
-    </div>
+    </main>
 } @else {
     <app-loader></app-loader>
 }

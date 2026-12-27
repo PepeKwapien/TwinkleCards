@@ -6,51 +6,34 @@ import {
     getBacksideFlashcardHeader,
     getBacksideFlashcardBody
 } from 'src/app/helpers/flashcard.helper';
+import { isFlipClick } from 'src/app/helpers/flip.helper';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { IFlashcardWithFlipState } from 'src/app/types/flashcard-with-flip-state.type';
 import { ModalService } from 'src/app/services/modal/modal.service';
 import { MarkFlashcardsService } from 'src/app/services/mark-flashcards/mark-flashcards.service';
+import { LanguageService } from 'src/app/services/language/language.service';
 
-const left = [
-    query(':enter', style({ position: 'absolute' })),
-
+const slideCards = (enterFrom: string, leaveTo: string) =>
     group([
         query(':enter', [
-            style({ transform: 'translateX(-100vw)', opacity: 0 }),
-            animate('0.5s ease-out', style({ transform: 'translateX(0%)', opacity: 1 }))
+            style({ transform: `translateX(${enterFrom}) rotate(3deg)`, opacity: 0 }),
+            animate('0.35s ease-out', style({ transform: 'none', opacity: 1 }))
         ]),
-        query(':leave', [
-            style({ transform: 'translateX(0%)', opacity: 1 }),
-            animate('0.5s ease-out', style({ transform: 'translateX(100vw)', opacity: 0 }))
-        ])
-    ])
-];
-
-const right = [
-    query(':enter', style({ position: 'absolute' })),
-    group([
-        query(':enter', [
-            style({ transform: 'translateX(100vw)', opacity: 0 }),
-            animate('0.5s ease-out', style({ transform: 'translateX(0%)', opacity: 1 }))
-        ]),
-        query(':leave', [
-            style({ transform: 'translateX(0%)', opacity: 1 }),
-            animate('0.5s ease-out', style({ transform: 'translateX(-100vw)', opacity: 0 }))
-        ])
-    ])
-];
+        query(':leave', [animate('0.35s ease-out', style({ transform: `translateX(${leaveTo}) rotate(-3deg)`, opacity: 0 }))])
+    ]);
 
 @Component({
     selector: 'app-flashcard-display',
     templateUrl: './flashcard-display.component.html',
     styleUrls: ['./flashcard-display.component.scss'],
-    animations: [trigger('slide', [transition(':increment', right), transition(':decrement', left)])],
+    animations: [trigger('slide', [transition(':increment', slideCards('60%', '-60%')), transition(':decrement', slideCards('-60%', '60%'))])],
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class FlashcardDisplayComponent implements OnInit {
     @Input({ required: true }) flashcards!: IFlashcardWithFlipState[];
     @Input({ required: true, alias: 'flipState' }) initFlipState!: boolean;
+    @Input() isUserOwner: boolean = false;
 
     private _index = 0;
 
@@ -66,7 +49,31 @@ export class FlashcardDisplayComponent implements OnInit {
         return this._index;
     }
 
-    constructor(private _modalService: ModalService, private _markFlashcardService: MarkFlashcardsService) {}
+    public get flipText() {
+        return this._languageService.languageResouce.flip;
+    }
+
+    public get learnedText() {
+        return this._languageService.languageResouce.learned;
+    }
+
+    public get previousText() {
+        return this._languageService.languageResouce.previousFlashcard;
+    }
+
+    public get nextText() {
+        return this._languageService.languageResouce.nextFlashcard;
+    }
+
+    public get closeText() {
+        return this._languageService.languageResouce.close;
+    }
+
+    constructor(
+        private _modalService: ModalService,
+        private _markFlashcardService: MarkFlashcardsService,
+        private _languageService: LanguageService
+    ) {}
 
     ngOnInit(): void {
         let currentIndex = this.flashcards.length;
@@ -100,6 +107,12 @@ export class FlashcardDisplayComponent implements OnInit {
 
     public close(): void {
         this._modalService.close();
+    }
+
+    public onCardClick($event: Event, flashcardWithFlipState: IFlashcardWithFlipState): void {
+        if (isFlipClick($event)) {
+            this.flip(flashcardWithFlipState);
+        }
     }
 
     public flip(flashcardWithFlipState: IFlashcardWithFlipState): void {

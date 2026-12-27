@@ -1,7 +1,6 @@
-<div class="form-outer-container light-box-shadow">
+<div class="form-outer-container">
     <h3>{{ formTitle }}</h3>
     <app-collection-form-body [buttonTemplate]="button" [buttonCallback]="createCollection"></app-collection-form-body>
 </div>
 
-<ng-template #button>{{ createButtonText }} <img src="./assets/add-circle.svg" class="inverted-black-icon" /></ng-template>
-
+<ng-template #button><span class="icon icon-add-circle"></span>{{ createButtonText }}</ng-template>

@@ -1,67 +1,77 @@
-$primary-background: hsl(283, 81%, 52%);
-$primary-background-less-vibrant: hsl(282, 46%, 84%);
-$dimmed-primary-background: hsl(283, 23%, 78%);
-$primary-background-transparent: hsl(283, 81%, 52%, 50%);
-$primary-hover: hsl(283, 74%, 49%);
-$primary-active: hsl(283, 73%, 44%);
+@use 'sass:map';
 
-$secondary-background: hsl(290, 78%, 64%);
-$secondary-hover: hsl(290, 50%, 60%);
-$secondary-active: hsl(290, 45%, 55%);
+// The palette is described in .harness/design.md. Add colors here, never in a component.
 
-$tertiary-background: hsl(0, 0%, 93%);
+// Dusk: the dark surfaces (navbar, landing hero, study mode)
+$dusk: hsl(265, 45%, 17%);
+$dusk-deep: hsl(262, 50%, 11%);
+$dusk-raised: hsl(265, 34%, 27%);
+$dusk-text: hsl(270, 38%, 86%);
 
-$primary-gradient: linear-gradient(135deg, hsl(315, 90%, 81%) 0%, hsl(313, 93%, 43%) 30%, $primary-background 100%);
-$secondary-gradient: linear-gradient(135deg, $tertiary-background 0%, $secondary-background 100%);
-$secondary-gradient-transparent: linear-gradient(135deg, hsl(0, 0%, 93%, 50%) 0%, hsl(290, 78%, 64%, 50%) 100%);
+// Light surfaces and text
+$page: hsl(270, 33%, 96%);
+$surface: hsl(0, 0%, 100%);
+$ink: hsl(265, 42%, 16%);
+$ink-soft: hsl(265, 14%, 42%);
+$line: hsl(268, 24%, 87%);
+$line-strong: hsl(268, 14%, 60%);
 
-$green-gradient: linear-gradient(135deg, hsl(115, 66%, 69%) 0%, hsl(119, 55%, 51%) 30%, $primary-background 100%);
-$yellow-gradient: linear-gradient(135deg, hsl(44, 61%, 68%) 0%, hsl(54, 57%, 49%) 30%, $primary-background 100%);
-$blue-gradient: linear-gradient(135deg, hsl(180, 55%, 62%) 0%, hsl(186, 69%, 49%) 30%, $primary-background 100%);
+// Orchid: buttons, links, focus
+$primary: hsl(286, 60%, 40%);
+$primary-hover: hsl(286, 62%, 34%);
+$primary-active: hsl(286, 64%, 28%);
+$primary-soft: hsl(287, 60%, 95%);
+$primary-line: hsl(287, 38%, 82%);
 
-// transparent collection backgrounds
-$pink-collection: hsl(315, 90%, 81%);
-$green-collection: hsl(115, 66%, 69%);
-$yellow-collection: hsl(44, 61%, 68%);
-$blue-collection: hsl(180, 55%, 62%);
+// Marigold: only for the star, learned flashcards and the landing page's sign-in
+$star: hsl(42, 100%, 62%);
+$star-hover: hsl(42, 100%, 70%);
 
-$primary-gradient-transparent: linear-gradient(
-    135deg,
-    hsl(315, 90%, 81%, 10%) 0%,
-    hsl(313, 93%, 43%, 10%) 30%,
-    $primary-background-transparent 100%
+$danger: hsl(352, 70%, 44%);
+$danger-hover: hsl(352, 72%, 37%);
+$danger-soft: hsl(352, 80%, 96%);
+
+$backdrop: hsla(265, 45%, 12%, 0.62);
+
+// Group colors. "solid" carries $ink text, "soft" is a background, "ink" is text on "soft".
+$tones: (
+    'pink': (
+        solid: hsl(326, 76%, 70%),
+        soft: hsl(326, 70%, 95%),
+        line: hsl(326, 56%, 84%),
+        ink: hsl(328, 68%, 30%)
+    ),
+    'green': (
+        solid: hsl(146, 46%, 58%),
+        soft: hsl(144, 42%, 93%),
+        line: hsl(145, 32%, 76%),
+        ink: hsl(150, 60%, 19%)
+    ),
+    'yellow': (
+        solid: hsl(44, 92%, 62%),
+        soft: hsl(46, 88%, 92%),
+        line: hsl(44, 62%, 74%),
+        ink: hsl(34, 85%, 22%)
+    ),
+    'blue': (
+        solid: hsl(196, 68%, 60%),
+        soft: hsl(197, 62%, 94%),
+        line: hsl(197, 44%, 78%),
+        ink: hsl(200, 80%, 21%)
+    )
 );
-$green-gradient-transparent: linear-gradient(
-    135deg,
-    hsl(115, 66%, 69%, 25%) 0%,
-    hsl(119, 55%, 51%, 25%) 30%,
-    $primary-background-transparent 100%
-);
-$yellow-gradient-transparent: linear-gradient(
-    135deg,
-    hsl(44, 61%, 68%, 25%) 0%,
-    hsl(54, 57%, 49%, 25%) 30%,
-    $primary-background-transparent 100%
-);
-$blue-gradient-transparent: linear-gradient(
-    135deg,
-    hsl(180, 55%, 62%, 25%) 0%,
-    hsl(186, 69%, 49%, 25%) 30%,
-    $primary-background-transparent 100%
+
+// Used where there is no group, for example when opening someone else's collection
+$default-tone: (
+    solid: hsl(284, 54%, 74%),
+    soft: hsl(284, 50%, 95%),
+    line: hsl(284, 36%, 84%),
+    ink: hsl(286, 60%, 30%)
 );
 
-$gray-outline: hsl(0, 0%, 70%, 0.3);
-$gray-fill: hsl(0, 0%, 85%, 0.3);
-$gray-fill-hover: hsl(0, 0%, 80%, 0.4);
-$gray-fill-active: hsl(0, 0%, 75%, 0.5);
-
-$gray-outline-solid: hsl(0, 0%, 75%);
-$gray-text: hsl(0, 0%, 40%);
-
-$gray-gradient: linear-gradient(135deg, $tertiary-background 0%, $gray-outline-solid 100%);
-
-$red-warn: hsl(0, 65%, 50%);
-$green-confirm: hsl(110, 45%, 50%);
-
-$confirm-button-color: hsl(110, 44%, 49%);
-$cancel-button-color: hsl(0, 79%, 46%);
+@mixin tone-variables($tone) {
+    --tone: #{map.get($tone, solid)};
+    --tone-soft: #{map.get($tone, soft)};
+    --tone-line: #{map.get($tone, line)};
+    --tone-ink: #{map.get($tone, ink)};
+}

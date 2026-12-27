@@ -4,9 +4,9 @@
     [buttonTemplate]="buttonTemplate"
     [formGroup]="formGroup">
     <ng-container frontside>
-        <label for="frontsideFirst">{{ flashcardWord }}:</label>
+        <label for="frontsideFirst">{{ flashcardWord }}</label>
         <input id="frontsideFirst" type="text" autocomplete="off" [formControl]="wordFormControl" />
-        <label for="frontsideSecond">{{ flashcardSentence }}:</label>
+        <label for="frontsideSecond">{{ flashcardSentence }}</label>
         <textarea
             id="frontsideSecond"
             autocomplete="off"
@@ -14,9 +14,9 @@
             [placeholder]="optionalText"></textarea>
     </ng-container>
     <ng-container backside>
-        <label for="backsideFirst">{{ flashcardTranslation }}:</label>
+        <label for="backsideFirst">{{ flashcardTranslation }}</label>
         <input id="backsideFirst" type="text" autocomplete="off" [formControl]="translationFormControl" />
-        <label for="backsideSecond">{{ flashcardTranslatedSentence }}:</label>
+        <label for="backsideSecond">{{ flashcardTranslatedSentence }}</label>
         <textarea
             id="backsideSecond"
             autocomplete="off"

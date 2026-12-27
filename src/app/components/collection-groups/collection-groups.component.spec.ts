@@ -22,7 +22,7 @@ describe('CollectionGroupsComponent', () => {
         fakes.user$.next(user);
         fixture.detectChanges();
 
-        const names = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('app-collection-group h1'));
+        const names = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.collection-group-name'));
         expect(names.map((name) => name.textContent?.trim())).toEqual(['Alpha', 'beta']);
     });
 });

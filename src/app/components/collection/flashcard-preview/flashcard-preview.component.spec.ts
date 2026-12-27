@@ -23,10 +23,22 @@ describe('FlashcardPreviewComponent', () => {
     }
 
     it('gives edit and delete buttons only to the owner', () => {
-        const selector = 'img[src*="delete.svg"], img[src*="edit.svg"]';
+        const selector = '.icon-delete, .icon-edit';
         expect(render(true).fixture.nativeElement.querySelector(selector)).not.toBeNull();
         TestBed.resetTestingModule();
         expect(render(false).fixture.nativeElement.querySelector(selector)).toBeNull();
+    });
+
+    it('flips when the card is clicked, but not when one of its buttons is', () => {
+        const { fixture } = render(true);
+        const element: HTMLElement = fixture.nativeElement;
+
+        element.querySelector<HTMLElement>('.star-button')!.click();
+        expect(fixture.componentInstance.flipped).toBeFalse();
+        element.querySelector<HTMLElement>('.flashcard-content')!.click();
+        expect(fixture.componentInstance.flipped).toBeTrue();
+        element.querySelector<HTMLElement>('.flip-card-trigger')!.click();
+        expect(fixture.componentInstance.flipped).toBeFalse();
     });
 
     it('deletes the flashcard only after confirmation', async () => {

@@ -1,16 +1,14 @@
-<nav class="navbar-container default-x-padding">
+<nav class="navbar-container">
     <div class="navbar-content-container">
         <div class="logo-container">
             @if (displayBackArrow) {
-                <button @arrow class="empty-button back-button" (click)="navigateBack()">
-                    <img src="./assets/arrow_back.svg" class="hover-icon" />
+                <button class="icon-button dissolve-animation-enter" (click)="navigateBack()" [attr.aria-label]="backText">
+                    <span class="icon icon-arrow_back"></span>
                 </button>
             }
-            <button class="header-text empty-button" [routerLink]="logoNavigationUrl">TwinkleCards✨</button>
+            <a class="logo" [routerLink]="logoNavigationUrl"><img src="./assets/logo.svg" alt="" />TwinkleCards</a>
         </div>
-        <div class="navbar-search-auth">
-            <!-- <app-search-input (searchTermEnter)="navigateToSearch($event)" [sendWithEnter]="true"></app-search-input> -->
-            <app-auth style="width: 100%"></app-auth>
-        </div>
+        <!-- <app-search-input (searchTermEnter)="navigateToSearch($event)" [sendWithEnter]="true"></app-search-input> -->
+        <app-auth></app-auth>
     </div>
 </nav>

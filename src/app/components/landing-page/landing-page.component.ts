@@ -1,6 +1,8 @@
-import { AfterViewInit, Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { isFlipClick } from 'src/app/helpers/flip.helper';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { LanguageService } from 'src/app/services/language/language.service';
+import { CollectionGroupColorType } from 'src/app/types/color.type';
 
 @Component({
     selector: 'app-landing-page',
@@ -9,32 +11,38 @@ import { LanguageService } from 'src/app/services/language/language.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class LandingPageComponent implements AfterViewInit {
+export class LandingPageComponent {
     public landingPageComponents: { title: string; description: string; additional?: string[] }[];
+    public handColors: CollectionGroupColorType[] = ['blue', 'yellow', 'pink'];
+    public flashcardFlipped = false;
+
+    public get flashcard() {
+        return this._languageService.languageResouce.landingFlashcard;
+    }
+
+    public get flashcardHint(): string {
+        return this._languageService.languageResouce.landingFlashcardHint;
+    }
+
+    public get flipText(): string {
+        return this._languageService.languageResouce.flip;
+    }
+
+    public get signInText(): string {
+        return this._languageService.languageResouce.signinWithGoogle;
+    }
 
     constructor(private _authService: AuthService, private _languageService: LanguageService) {
         this.landingPageComponents = this._languageService.languageResouce.landingPageComponents;
     }
 
-    ngAfterViewInit(): void {
-        // for delayed animations, otherwise the content never loads because calsses are not applied
-        this._authService.registerOnAuthStateChanged(() => {
-            setTimeout(() => {
-                const intersectionObserver = new IntersectionObserver((entries) => {
-                    entries.forEach((entry) => {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('intersection-detected');
-                        }
-                        // else {
-                        //     entry.target.classList.remove('intersection-detected');
-                        // }
-                    });
-                });
+    public flipFlashcard($event: Event): void {
+        if (isFlipClick($event)) {
+            this.flashcardFlipped = !this.flashcardFlipped;
+        }
+    }
 
-                const obsrvedIntersectionElements = document.querySelectorAll('.observe-intersection');
-                obsrvedIntersectionElements.forEach((el) => intersectionObserver.observe(el));
-            });
-        });
+    public async signWithGooglePopup(): Promise<void> {
+        await this._authService.signWithGooglePopup();
     }
 }
-

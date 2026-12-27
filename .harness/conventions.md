@@ -25,11 +25,11 @@ Follow the existing code unless the user has agreed to a change of direction.
 
 ## Styles
 
-- Global SCSS partials are in `src/styles/` and use `@import`. Take colors from `color.scss`; do not hardcode them.
-- Reuse the global classes for buttons, icons, shadows and entry animations.
+- The look is described in [design.md](design.md). Build new screens from its blocks before adding styles.
+- Global SCSS partials are in `src/styles/` and use `@import`. Take colors from `color.scss` and sizes, fonts and shadows from `shared.scss`; do not hardcode them. Components may import only these two, because the others output CSS.
 - The mobile breakpoint is `max-width: 600px`.
 - Component styles over 2 kB trigger a build warning, and over 4 kB fail the production build.
-- Group colors are `pink`, `green`, `yellow`, `blue`. A new one must be added to `color.type.ts`, `collection-group-color.enum.ts` and the matching SCSS.
+- Group colors are `pink`, `green`, `yellow`, `blue`. A new one must be added to `color.type.ts`, `collection-group-color.enum.ts` and `$tones` in `color.scss`.
 
 ## Tests
 
