@@ -4,7 +4,7 @@ Goals the user has stated: extend the app's functionality and refresh its look.
 
 ## Requested features
 
-Agree the scope with the user before starting one.
+Agree the scope with the user before starting one, as a contract: see [workflow.md](workflow.md).
 
 - **Import a collection from a file, such as CSV.** It must support both creating a new collection and adding to an existing one, with a preview before saving. To settle: column layout for each card type, and duplicates. Save all cards in one write, and check the 1 MiB document limit first.
 - **Search across everyone's collections.** Needs a public/private setting in the edit form first; only public collections appear in results. Firestore cannot search text inside the embedded cards, so this also needs a separate index and probably a backend.

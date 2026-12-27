@@ -10,6 +10,7 @@ Flashcard web app: Angular 22 (NgModules, zone.js) and Firebase (Google Auth, Fi
 | [conventions.md](conventions.md) | writing components, styles or user-facing text |
 | [known-issues.md](known-issues.md) | fixing bugs or changing the Firebase setup |
 | [roadmap.md](roadmap.md) | planning a feature, upgrade or backend work |
+| [workflow.md](workflow.md) | working on a feature contract (`/new-contract`, `/develop`, `/test-feature`) |
 
 ## Commands
 
