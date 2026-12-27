@@ -8,7 +8,11 @@ $icons: '360', 'add-circle', 'arrow_back', 'close', 'delete', 'edit', 'expand_mo
     flex: none;
     width: 1.5rem;
     height: 1.5rem;
-    background: currentColor;
+    // The color stops 1px short of the edges and a transparent layer fills the rest. On a card that turns in 3D,
+    // Firefox can miss the last painted pixels with the mask, which left a line beside the icon.
+    background:
+        linear-gradient(currentColor, currentColor) center / calc(100% - 2px) calc(100% - 2px) no-repeat,
+        linear-gradient(transparent, transparent);
     mask-position: center;
     mask-repeat: no-repeat;
     mask-size: contain;
@@ -21,7 +25,9 @@ $icons: '360', 'add-circle', 'arrow_back', 'close', 'delete', 'edit', 'expand_mo
     }
 }
 
+// Reaches the edges of its box, so it needs the color there too
 .icon-google {
+    background: currentColor;
     mask-image: url('../assets/google.png');
 }
 
