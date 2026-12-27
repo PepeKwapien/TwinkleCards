@@ -11,6 +11,8 @@ import {
     createTranslationFlashcard,
     OWNER_ID
 } from 'src/app/testing/firebase-fakes';
+import { LanguageService } from 'src/app/services/language/language.service';
+import { ModalService } from 'src/app/services/modal/modal.service';
 import { CollectionType } from 'src/app/types/collection-type.type';
 import { CollectionComponent } from './collection.component';
 
@@ -94,6 +96,37 @@ describe('CollectionComponent', () => {
         (await render('definition', cards(), [], null)).user$.next(user);
         fixture.detectChanges();
         expect(fixture.nativeElement.querySelector('.divider-tab')).toBeNull();
+    });
+
+    describe('importing', () => {
+        const importButton = () => {
+            const text = TestBed.inject(LanguageService).languageResouce.importCsvButton;
+            const buttons = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('button'));
+            return buttons.find((button) => button.textContent!.includes(text));
+        };
+
+        for (const type of ['definition', 'translation'] as const) {
+            it(`opens the window for an empty ${type} collection`, async () => {
+                await render(type, []);
+                const open = spyOn(TestBed.inject(ModalService), 'open');
+                importButton()!.click();
+
+                const view = open.calls.mostRecent().args[0].createEmbeddedView({});
+                view.detectChanges();
+                const element: HTMLElement = view.rootNodes.find((node) => node.matches?.('app-flashcard-import-form'));
+                expect(element.querySelector<HTMLInputElement>('input[type=file]')!.disabled).toBeFalse();
+                view.destroy();
+            });
+        }
+
+        it('is offered only to the owner', async () => {
+            await render('definition', cards(), [], null);
+            expect(importButton()).toBeUndefined();
+
+            TestBed.resetTestingModule();
+            await render('definition', cards(), [], 'someone else');
+            expect(importButton()).toBeUndefined();
+        });
     });
 
     it('shows visitors every flashcard and no owner controls', async () => {

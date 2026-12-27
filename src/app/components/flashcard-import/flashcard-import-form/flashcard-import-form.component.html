@@ -1,0 +1,9 @@
+<div class="form-outer-container">
+    <h3>{{ formTitle }}</h3>
+    <div class="form-inner-container">
+        <div class="form-body">
+            <app-flashcard-import-field [label]="fileText"></app-flashcard-import-field>
+        </div>
+        <button type="button" class="button" [disabled]="!canImport" (click)="importFlashcards()">{{ importButtonText }}</button>
+    </div>
+</div>

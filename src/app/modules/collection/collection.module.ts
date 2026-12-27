@@ -12,6 +12,7 @@ import { FlashcardFormComponent } from 'src/app/components/flashcard-form/flashc
 import { CreateTranslationFlashcardFormComponent } from 'src/app/components/flashcard-form/translation-flashcard-form/create-translation-flashcard-form/create-translation-flashcard-form.component';
 import { EditTranslationFlashcardFormComponent } from 'src/app/components/flashcard-form/translation-flashcard-form/edit-translation-flashcard-form/edit-translation-flashcard-form.component';
 import { TranslationFlashcardFormComponent } from 'src/app/components/flashcard-form/translation-flashcard-form/translation-flashcard-form.component';
+import { FlashcardImportFormComponent } from 'src/app/components/flashcard-import/flashcard-import-form/flashcard-import-form.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
@@ -25,7 +26,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
         FlashcardPreviewComponent,
         EditTranslationFlashcardFormComponent,
         EditDefinitionFlashcardFormComponent,
-        FlashcardDisplayComponent
+        FlashcardDisplayComponent,
+        FlashcardImportFormComponent
     ],
     imports: [
         CommonModule,

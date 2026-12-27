@@ -1,6 +1,11 @@
 <div class="form-outer-container">
     <h3>{{ formTitle }}</h3>
-    <app-collection-form-body [buttonTemplate]="button" [buttonCallback]="createCollection"></app-collection-form-body>
+    <app-collection-form-body
+        [buttonTemplate]="button"
+        [buttonCallback]="createCollectionCallback()"
+        [buttonDisabled]="isButtonDisabled">
+        <app-flashcard-import-field [label]="fileText" [optional]="true"></app-flashcard-import-field>
+    </app-collection-form-body>
 </div>
 
 <ng-template #button><span class="icon icon-add-circle"></span>{{ createButtonText }}</ng-template>

@@ -67,6 +67,21 @@ describe('UserRepositoryService', () => {
         expect((await reload())[1].collections).toEqual([]);
     });
 
+    it('adds a collection reference once, also when it is repeated with another name and group', async () => {
+        service.createCollectionReference('u1', 'First', 'c2', 'Other');
+        service.createCollectionReference('u1', 'First', 'c2', 'Other');
+        await reload();
+        service.createCollectionReference('u1', 'Second', 'c2', 'Renamed');
+
+        const [first, second] = await reload();
+        expect(first.collections).toEqual([{ id: 'c1', name: 'Deck' }]);
+        expect(second.collections).toEqual([{ id: 'c2', name: 'Renamed' }]);
+    });
+
+    it('reports a group that does not exist', async () => {
+        await expectAsync(service.createCollectionReference('u1', 'Deleted', 'c2', 'Other')).toBeRejectedWithError();
+    });
+
     it('renames a collection reference in place', async () => {
         service.updateCollectionReference('u1', 'First', 'c1', 'Renamed');
         expect((await reload())[0].collections).toEqual([{ id: 'c1', name: 'Renamed' }]);

@@ -2,7 +2,6 @@ import { EnvironmentInjector, Injectable, OnDestroy, runInInjectionContext } fro
 import {
     Firestore,
     Unsubscribe,
-    addDoc,
     arrayRemove,
     arrayUnion,
     collection,
@@ -10,6 +9,7 @@ import {
     doc,
     getDoc,
     onSnapshot,
+    setDoc,
     updateDoc
 } from '@angular/fire/firestore';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
@@ -39,9 +39,19 @@ export class CollectionRepositoryService implements OnDestroy {
         this.stopCollectionChangesListener();
     }
 
-    public async createCollection(ownerId: string, collectionInputs: CollectionInputs): Promise<string> {
+    /** Give the id of a collection from an earlier attempt to replace it instead of creating another one. */
+    public async createCollection(
+        ownerId: string,
+        collectionInputs: CollectionInputs,
+        flashcards: IBaseFlashcard[] = [],
+        collectionId?: string
+    ): Promise<string> {
         const collectionDocument = CollectionDocument.FromCollectionInputs(ownerId, collectionInputs);
-        const docRef = await addDoc(collection(this._firestore, this._collectionName), { ...collectionDocument });
+        collectionDocument.flashcards = flashcards;
+
+        const collections = collection(this._firestore, this._collectionName);
+        const docRef = collectionId ? doc(collections, collectionId) : doc(collections);
+        await setDoc(docRef, { ...collectionDocument });
 
         return docRef.id;
     }
@@ -84,6 +94,11 @@ export class CollectionRepositoryService implements OnDestroy {
 
     public async createFlashcard(collectionId: string, flashcard: IBaseFlashcard): Promise<void> {
         await updateDoc(doc(this._firestore, this._collectionName, collectionId), { flashcards: arrayUnion(flashcard) });
+    }
+
+    /** Adds all the flashcards in one write. Those already stored are kept, also when they were added in another tab. */
+    public async createFlashcards(collectionId: string, flashcards: IBaseFlashcard[]): Promise<void> {
+        await updateDoc(doc(this._firestore, this._collectionName, collectionId), { flashcards: arrayUnion(...flashcards) });
     }
 
     public async updateFlashcard(collectionId: string, flashcard: IBaseFlashcard): Promise<void> {

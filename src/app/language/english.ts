@@ -287,4 +287,108 @@ export class English implements ILanguareResource {
     get contact(): string {
         return 'Contact';
     }
+
+    get importCsvButton(): string {
+        return 'Import CSV';
+    }
+
+    get importFlashcardsTitle(): string {
+        return 'Import flashcards';
+    }
+
+    get csvFile(): string {
+        return 'CSV file';
+    }
+
+    get flashcardsFromCsvFile(): string {
+        return 'Flashcards from a CSV file';
+    }
+
+    get chooseFile(): string {
+        return 'Choose file';
+    }
+
+    get removeFile(): string {
+        return 'Remove file';
+    }
+
+    get chooseCollectionTypeFirst(): string {
+        return 'Choose a collection type first';
+    }
+
+    get expectedColumns(): string {
+        return 'The first row must name the columns, in any order:';
+    }
+
+    getFlashcardsToImport(count: number): string {
+        return `To import: ${count}`;
+    }
+
+    getDuplicatesSkipped(count: number): string {
+        return `Duplicates skipped: ${count}`;
+    }
+
+    getRowsWithErrorsSkipped(count: number): string {
+        return `Rows with errors skipped: ${count}`;
+    }
+
+    getIgnoredColumns(names: string): string {
+        return `Ignored columns: ${names}`;
+    }
+
+    getAndMore(count: number): string {
+        return `and ${count} more`;
+    }
+
+    getMissingValueError(row: number, column: string): string {
+        return `Row ${row}: no value in "${column}"`;
+    }
+
+    getTooManyValuesError(row: number): string {
+        return `Row ${row}: more values than columns. Text that contains the column separator must be in quotation marks (").`;
+    }
+
+    get importButton(): string {
+        return 'Import';
+    }
+
+    get saving(): string {
+        return 'Saving…';
+    }
+
+    get nothingToImport(): string {
+        return 'There is nothing new to import from this file';
+    }
+
+    getMissingColumnsError(names: string): string {
+        return `Missing columns: ${names}. Check the first row of the file.`;
+    }
+
+    getRepeatedColumnError(name: string): string {
+        return `This column appears more than once: ${name}`;
+    }
+
+    get noFlashcardsInFile(): string {
+        return 'There are no flashcards in this file';
+    }
+
+    getUnclosedQuoteError(row: number): string {
+        return `The quotation mark opened in row ${row} is never closed`;
+    }
+
+    get fileNotReadable(): string {
+        return 'This file could not be read. Save it as CSV with UTF-8 encoding and try again.';
+    }
+
+    get fileTooLarge(): string {
+        return 'This file is too large. The limit is 5 MB.';
+    }
+
+    get collectionTooLarge(): string {
+        return 'These flashcards will not fit in one collection. Split the file between several collections.';
+    }
+
+    get flashcardsNotSaved(): string {
+        return 'The flashcards could not be saved. Try again.';
+    }
 }

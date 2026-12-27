@@ -127,13 +127,20 @@ export class UserRepositoryService implements OnDestroy {
         const matchingCollectionGroup = userCollectionGroups.find((group) => group.name == collectionGroupName);
 
         if (!matchingCollectionGroup) {
-            return;
+            // Without a reference nobody could find the collection
+            throw new Error('The group of the new collection does not exist');
         }
 
-        matchingCollectionGroup.collections.push({ name: collectionName, id: collectionId });
-
+        // The groups in memory stay as they are and an earlier reference is replaced, so that this can be repeated after a failure
         await updateDoc(doc(this._firestore, this._collectionName, userId), {
-            collectionGroups: userCollectionGroups
+            collectionGroups: userCollectionGroups.map((group) => {
+                const collections = group.collections.filter(({ id }) => id !== collectionId);
+                return {
+                    ...group,
+                    collections:
+                        group === matchingCollectionGroup ? [...collections, { name: collectionName, id: collectionId }] : collections
+                };
+            })
         });
     }
 

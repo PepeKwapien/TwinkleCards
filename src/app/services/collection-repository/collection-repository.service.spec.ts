@@ -1,11 +1,12 @@
 import { EnvironmentInjector, NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { doc, Firestore, setDoc } from '@angular/fire/firestore';
+import { arrayUnion, doc, Firestore, setDoc, updateDoc } from '@angular/fire/firestore';
 import { filter, firstValueFrom, map, skip } from 'rxjs';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { createDefinitionFlashcard, createTranslationFlashcard, OWNER_ID } from 'src/app/testing/firebase-fakes';
 import { createOfflineFirestore } from 'src/app/testing/offline-firestore';
+import { CollectionInputs } from 'src/app/types/collection-inputs.type';
 import { CollectionType } from 'src/app/types/collection-type.type';
 import { CollectionRepositoryService } from './collection-repository.service';
 
@@ -55,6 +56,46 @@ describe('CollectionRepositoryService', () => {
 
         service.deleteFlashcard('c1', first);
         expect((await collectionWhen(({ flashcards }) => flashcards.length === 1)).flashcards).toEqual([second]);
+    });
+
+    it('adds many flashcards in one change and keeps the others and their marks', async () => {
+        const existing = createTranslationFlashcard('existing');
+        await store('translation', [existing]);
+        service.markFlashcard('c1', 'existing');
+        // Stored by another tab, so this service has not seen it yet
+        const other = createTranslationFlashcard('other');
+        const imported = Array.from({ length: 1000 }, (_, index) => createTranslationFlashcard(`${index}`));
+        const lengths: (number | undefined)[] = [];
+        const subscription = service.collection$.subscribe((collection) => lengths.push(collection?.flashcards.length));
+
+        updateDoc(doc(firestore, 'collections', 'c1'), { flashcards: arrayUnion(other) });
+        service.createFlashcards('c1', imported);
+        // Repeated, as after a failure
+        service.createFlashcards('c1', imported);
+
+        const collection = await collectionWhen(({ flashcards }) => flashcards.length > 2);
+        subscription.unsubscribe();
+        expect(collection.flashcards).toEqual([existing, other, ...imported]);
+        expect(collection.markedFlashcards).toEqual(['existing']);
+        expect(lengths.every((length) => length! <= 2 || length === 1002)).toBeTrue();
+    });
+
+    it('creates a collection with its flashcards, or replaces the one with the given id', async () => {
+        const inputs: CollectionInputs = { name: 'New', description: null, isPublic: false, type: 'definition', group: 'Group' };
+        const flashcards = [createDefinitionFlashcard('1'), createDefinitionFlashcard('2')];
+        await store('definition', []);
+
+        service.createCollection(OWNER_ID, inputs, flashcards, 'c1');
+
+        const collection = await collectionWhen(({ name }) => name === 'New');
+        expect(collection as unknown).toEqual({
+            name: 'New',
+            ownerId: OWNER_ID,
+            isPublic: false,
+            type: 'definition',
+            flashcards,
+            markedFlashcards: []
+        });
     });
 
     it('edits only the matching definition flashcard', async () => {

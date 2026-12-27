@@ -164,6 +164,10 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
         return this._languageService.languageResouce.createFlashcardFormTitle;
     }
 
+    public get importCsvText() {
+        return this._languageService.languageResouce.importCsvButton;
+    }
+
     public get flipAllText() {
         return this._languageService.languageResouce.flipAll;
     }

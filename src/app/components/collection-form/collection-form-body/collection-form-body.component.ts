@@ -14,6 +14,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
 export class CollectionFormBodyComponent implements OnDestroy {
     @Input({ required: true }) buttonTemplate!: TemplateRef<Element>;
     @Input({ required: true }) buttonCallback!: () => Promise<void>;
+    @Input() buttonDisabled: boolean = false;
     @Input() editForm: boolean = false;
 
     public get formGroup(): FormGroup {

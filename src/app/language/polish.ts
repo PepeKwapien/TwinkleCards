@@ -288,4 +288,108 @@ export class Polish implements ILanguareResource {
     get contact(): string {
         return 'Kontakt';
     }
+
+    get importCsvButton(): string {
+        return 'Importuj CSV';
+    }
+
+    get importFlashcardsTitle(): string {
+        return 'Importuj fiszki';
+    }
+
+    get csvFile(): string {
+        return 'Plik CSV';
+    }
+
+    get flashcardsFromCsvFile(): string {
+        return 'Fiszki z pliku CSV';
+    }
+
+    get chooseFile(): string {
+        return 'Wybierz plik';
+    }
+
+    get removeFile(): string {
+        return 'Usuń plik';
+    }
+
+    get chooseCollectionTypeFirst(): string {
+        return 'Najpierw wybierz typ kolekcji';
+    }
+
+    get expectedColumns(): string {
+        return 'Pierwszy wiersz musi zawierać nazwy kolumn, w dowolnej kolejności:';
+    }
+
+    getFlashcardsToImport(count: number): string {
+        return `Do zaimportowania: ${count}`;
+    }
+
+    getDuplicatesSkipped(count: number): string {
+        return `Pominięte duplikaty: ${count}`;
+    }
+
+    getRowsWithErrorsSkipped(count: number): string {
+        return `Pominięte wiersze z błędami: ${count}`;
+    }
+
+    getIgnoredColumns(names: string): string {
+        return `Pominięte kolumny: ${names}`;
+    }
+
+    getAndMore(count: number): string {
+        return `i jeszcze ${count}`;
+    }
+
+    getMissingValueError(row: number, column: string): string {
+        return `Wiersz ${row}: brak wartości w kolumnie „${column}”`;
+    }
+
+    getTooManyValuesError(row: number): string {
+        return `Wiersz ${row}: więcej wartości niż kolumn. Tekst zawierający znak oddzielający kolumny musi być w cudzysłowie (").`;
+    }
+
+    get importButton(): string {
+        return 'Importuj';
+    }
+
+    get saving(): string {
+        return 'Zapisywanie…';
+    }
+
+    get nothingToImport(): string {
+        return 'W tym pliku nie ma nic nowego do zaimportowania';
+    }
+
+    getMissingColumnsError(names: string): string {
+        return `Brakujące kolumny: ${names}. Sprawdź pierwszy wiersz pliku.`;
+    }
+
+    getRepeatedColumnError(name: string): string {
+        return `Ta kolumna występuje więcej niż raz: ${name}`;
+    }
+
+    get noFlashcardsInFile(): string {
+        return 'W tym pliku nie ma fiszek';
+    }
+
+    getUnclosedQuoteError(row: number): string {
+        return `Cudzysłów otwarty w wierszu ${row} nie został zamknięty`;
+    }
+
+    get fileNotReadable(): string {
+        return 'Nie udało się odczytać tego pliku. Zapisz go jako CSV z kodowaniem UTF-8 i spróbuj ponownie.';
+    }
+
+    get fileTooLarge(): string {
+        return 'Ten plik jest za duży. Limit to 5 MB.';
+    }
+
+    get collectionTooLarge(): string {
+        return 'Te fiszki nie zmieszczą się w jednej kolekcji. Podziel plik na kilka kolekcji.';
+    }
+
+    get flashcardsNotSaved(): string {
+        return 'Nie udało się zapisać fiszek. Spróbuj ponownie.';
+    }
 }

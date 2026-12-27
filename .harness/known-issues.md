@@ -4,7 +4,7 @@ Found by reading and running the code on 2026-12-24. Remove entries as they are 
 
 ## Tooling
 
-- **The initial bundle is 1.12 MB** (about 284 kB compressed), against 757 kB before the Angular 22 upgrade. The growth is in libraries, mainly Firestore and `re2js`, which Firestore pulls in. The build fails above 1.2 MB. Two component stylesheets, for the landing page and a collection group, also exceed the 2 kB warning limit.
+- **The initial bundle is 1.14 MB** (about 289 kB compressed), against 757 kB before the Angular 22 upgrade. The growth is in libraries, mainly Firestore and `re2js`, which Firestore pulls in. The build fails above 1.2 MB. Two component stylesheets, for the landing page and a collection group, also exceed the 2 kB warning limit.
 - **AngularFire warns that Firebase calls run outside an injection context.** Only writes and sign-in still do. Reads and listeners are wrapped, because without that a collection opened right after signing in stayed on the loader.
 - Sass `@import` is deprecated and will be removed in Dart Sass 3. The styles need to move to `@use`.
 - `@angular/animations` is deprecated. It is used in study mode.
@@ -21,7 +21,7 @@ Found by reading and running the code on 2026-12-24. Remove entries as they are 
 - Two groups with the same name cannot be told apart, so a collection can land in the wrong one.
 - Deleting a flashcard leaves its id in `markedFlashcards`.
 - Editing the same collection in two tabs or devices at once can lose changes, because an edit rewrites the whole array.
-- Failed saves show no message to the user.
+- Failed saves show no message to the user, except when importing a file.
 - Changing the sort order while a search is active does nothing until the search changes (`CollectionComponent.sort` does not reorder the filtered list). Reproduced on 2026-12-27.
 
 ## Unfinished

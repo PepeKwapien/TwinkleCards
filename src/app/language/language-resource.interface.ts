@@ -56,6 +56,34 @@ export interface ILanguareResource {
     get previousFlashcard(): string;
     get nextFlashcard(): string;
 
+    // importing flashcards from a file
+    get importCsvButton(): string;
+    get importFlashcardsTitle(): string;
+    get csvFile(): string;
+    get flashcardsFromCsvFile(): string;
+    get chooseFile(): string;
+    get removeFile(): string;
+    get chooseCollectionTypeFirst(): string;
+    get expectedColumns(): string;
+    getFlashcardsToImport(count: number): string;
+    getDuplicatesSkipped(count: number): string;
+    getRowsWithErrorsSkipped(count: number): string;
+    getIgnoredColumns(names: string): string;
+    getAndMore(count: number): string;
+    getMissingValueError(row: number, column: string): string;
+    getTooManyValuesError(row: number): string;
+    get importButton(): string;
+    get saving(): string;
+    get nothingToImport(): string;
+    getMissingColumnsError(names: string): string;
+    getRepeatedColumnError(name: string): string;
+    get noFlashcardsInFile(): string;
+    getUnclosedQuoteError(row: number): string;
+    get fileNotReadable(): string;
+    get fileTooLarge(): string;
+    get collectionTooLarge(): string;
+    get flashcardsNotSaved(): string;
+
     // auth
     get hi(): string;
     get signin(): string;

@@ -26,6 +26,7 @@
                     <span class="collection-type-face"><strong>{{ translationText }}</strong>{{ translatedUseText }}</span>
                 </label>
             </div>
+            <ng-content></ng-content>
         }
         <label for="group">{{ groupText }}</label>
         <select name="group" id="group" formControlName="group">
@@ -34,7 +35,7 @@
             }
         </select>
     </div>
-    <button type="submit" class="button">
+    <button type="submit" class="button" [disabled]="buttonDisabled">
         <ng-container [ngTemplateOutlet]="buttonTemplate"></ng-container>
     </button>
 </form>

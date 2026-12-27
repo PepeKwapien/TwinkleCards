@@ -1,0 +1,86 @@
+<label for="import-file">{{ label }}</label>
+@if (isTypeChosen) {
+    <div id="import-columns">
+        <p>{{ expectedColumnsText }}</p>
+        <ul class="import-columns">
+            @for (column of columns; track column.name) {
+                <li>
+                    <strong>{{ column.name }}</strong>
+                    @if (!column.required) {
+                        ({{ optionalText }})
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+}
+<div class="import-file">
+    <!-- The button is a label, because the browser's own button cannot be translated -->
+    <input
+        #fileInput
+        id="import-file"
+        type="file"
+        accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+        aria-describedby="import-columns"
+        [disabled]="!isTypeChosen || isSaving"
+        (change)="chooseFile()" />
+    <label for="import-file" class="button button-secondary">{{ chooseFileText }}</label>
+    <span class="import-file-name">{{ fileName ?? noFileText }}</span>
+    @if (fileName !== undefined) {
+        <button type="button" class="button-link" [disabled]="isSaving" (click)="removeFile()">{{ removeFileText }}</button>
+    }
+</div>
+<div class="import-result" aria-live="polite">
+    @if (errorText) {
+        <p class="import-error">{{ errorText }}</p>
+    } @else if (content) {
+        @if (newCount > 0) {
+            <p><strong>{{ toImportText }}</strong></p>
+        } @else {
+            <p><strong>{{ nothingToImportText }}</strong></p>
+        }
+        @if (duplicateCount > 0) {
+            <p>{{ duplicatesText }}</p>
+        }
+        @if (content.rowErrors.length > 0) {
+            <p>{{ rowsWithErrorsText }}</p>
+        }
+        @if (content.ignoredColumns.length > 0) {
+            <p>{{ ignoredColumnsText }}</p>
+        }
+    }
+</div>
+@if (content) {
+    @if (content.rowErrors.length > 0) {
+        <ul class="import-list import-row-errors" tabindex="0" [attr.aria-label]="rowsWithErrorsText">
+            @for (error of previewedRowErrors; track error.row) {
+                <li>{{ getRowErrorText(error) }}</li>
+            }
+            @if (content.rowErrors.length > previewLimit) {
+                <li>{{ getMoreText(content.rowErrors.length) }}</li>
+            }
+        </ul>
+    }
+    @if (newCount > 0) {
+        <ul class="import-list import-flashcards" tabindex="0" [attr.aria-label]="toImportText">
+            @for (flashcard of previewedFlashcards; track flashcard.id) {
+                <li class="import-flashcard">
+                    @for (side of getSides(flashcard); track $index) {
+                        <span>
+                            @if (side.header) {
+                                <strong>{{ side.header }}</strong>
+                            }
+                            {{ side.body }}
+                        </span>
+                    }
+                </li>
+            }
+            @if (newCount > previewLimit) {
+                <li>{{ getMoreText(newCount) }}</li>
+            }
+        </ul>
+    }
+}
+@if (isSaveFailed) {
+    <p class="import-error" role="alert">{{ notSavedText }}</p>
+}

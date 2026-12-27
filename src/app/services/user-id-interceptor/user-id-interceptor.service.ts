@@ -4,6 +4,7 @@ import { UserRepositoryService } from '../user-repository/user-repository.servic
 import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
 import { CollectionRepositoryService } from '../collection-repository/collection-repository.service';
 import { ICollectionReference } from 'src/app/models/documents/collection-reference.document';
+import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { CollectionGroupProperties } from 'src/app/types/collection-group-properties.type';
 import { CollectionInputs } from 'src/app/types/collection-inputs.type';
 
@@ -60,8 +61,8 @@ export class UserIdInterceptorService {
     // end of UserRepository
 
     // Collection repository
-    public async createCollection(collectionInputs: CollectionInputs) {
-        return await this._collectionRepository.createCollection(this._userId, collectionInputs);
+    public async createCollection(collectionInputs: CollectionInputs, flashcards: IBaseFlashcard[], collectionId?: string) {
+        return await this._collectionRepository.createCollection(this._userId, collectionInputs, flashcards, collectionId);
     }
 }
 
