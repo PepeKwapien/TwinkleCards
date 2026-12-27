@@ -5,9 +5,11 @@ import { filter, firstValueFrom, map, skip } from 'rxjs';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { createDefinitionFlashcard, createTranslationFlashcard, OWNER_ID } from 'src/app/testing/firebase-fakes';
+import { FakeFirestoreServer } from 'src/app/testing/fake-firestore-server';
 import { createOfflineFirestore } from 'src/app/testing/offline-firestore';
 import { CollectionInputs } from 'src/app/types/collection-inputs.type';
 import { CollectionType } from 'src/app/types/collection-type.type';
+import { FlashcardUpdate } from 'src/app/types/flashcard-import.type';
 import { CollectionRepositoryService } from './collection-repository.service';
 
 describe('CollectionRepositoryService', () => {
@@ -119,6 +121,79 @@ describe('CollectionRepositoryService', () => {
         service.stopCollectionChangesListener();
         service.setupCollectionChangesListener('c1');
         expect((await collectionWhen(() => true)).flashcards).toEqual([edited]);
+    });
+
+    describe('updating from a file', () => {
+        const [first, second] = [createTranslationFlashcard('1', 'kot', 'cat'), createTranslationFlashcard('2', 'pies', 'dog')];
+        const collection = { name: 'Deck', ownerId: OWNER_ID, flashcards: [first, second], markedFlashcards: ['2'] };
+        const updates: FlashcardUpdate[] = [
+            {
+                flashcard: second,
+                changes: [{ field: 'sentence', text: 'translationFlashcardSentence', before: 'sentence', after: 'To pies.' }]
+            }
+        ];
+        const updated = { ...second, sentence: 'To pies.' };
+        const added = { ...createTranslationFlashcard('3', 'koń', 'horse'), createdAt: new Date(1000) };
+
+        it('changes and adds flashcards in one write and keeps everything else', async () => {
+            const server = new FakeFirestoreServer(collection);
+            await service.updateFlashcards('c1', updates, [added]);
+
+            server.expectDocument({ ...collection, flashcards: [first, updated, added] });
+            expect(server.writeCount).toBe(1);
+        });
+
+        it('keeps what another tab changed, also between reading and writing', async () => {
+            const server = new FakeFirestoreServer(collection);
+            const edited = { ...second, translation: 'hound', sentence: 'other' };
+            const other = createTranslationFlashcard('4');
+            server.afterRead = () => server.change({ ...collection, flashcards: [other, edited], markedFlashcards: [] });
+            await service.updateFlashcards('c1', updates, []);
+
+            server.expectDocument({
+                ...collection,
+                flashcards: [other, { ...edited, sentence: 'To pies.' }],
+                markedFlashcards: []
+            });
+            expect(server.writeCount).toBe(1);
+        });
+
+        it('adds nothing twice when it is repeated', async () => {
+            const server = new FakeFirestoreServer(collection);
+            await service.updateFlashcards('c1', updates, [added]);
+            await service.updateFlashcards('c1', updates, [added]);
+
+            server.expectDocument({ ...collection, flashcards: [first, updated, added] });
+        });
+
+        it('waits for the connection', async () => {
+            const server = new FakeFirestoreServer(collection);
+            server.offlineRequests = 12;
+            await service.updateFlashcards('c1', updates, []);
+
+            server.expectDocument({ ...collection, flashcards: [first, updated] });
+        });
+
+        it('fails when the write is refused, and changes nothing', async () => {
+            const server = new FakeFirestoreServer(collection);
+            server.isWriteRefused = true;
+            await expectAsync(service.updateFlashcards('c1', updates, [added])).toBeRejectedWith(
+                jasmine.objectContaining({ code: 'permission-denied' })
+            );
+
+            server.expectDocument(collection);
+        });
+
+        it('waits for earlier changes to be saved', async () => {
+            await store('translation', [first, second]);
+            // Started before the server below makes timers shorter
+            const pause = new Promise((resolve) => setTimeout(resolve, 200));
+            const server = new FakeFirestoreServer(collection);
+            service.updateFlashcards('c1', updates, []);
+            await pause;
+
+            expect(server.requestCount).toBe(0);
+        });
     });
 
     it('marks, unmarks and clears flashcards', async () => {

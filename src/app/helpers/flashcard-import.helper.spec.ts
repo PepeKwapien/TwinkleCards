@@ -1,19 +1,21 @@
-import { FlashcardImportContent } from '../types/flashcard-import.type';
+import { IBaseFlashcard } from '../models/documents/flashcards/base-flashcard.interface';
 import { CollectionType } from '../types/collection-type.type';
 import { English } from '../language/english';
 import { Polish } from '../language/polish';
-import { FLASHCARD_COLUMNS, getFlashcardKey, readFlashcards } from './flashcard-import.helper';
+import { compareWithFlashcards, FLASHCARD_COLUMNS, getFlashcardKey, readFlashcards } from './flashcard-import.helper';
 import { createDefinitionFlashcard, createTranslationFlashcard } from '../testing/firebase-fakes';
 
 describe('readFlashcards', () => {
-    function read(text: string, type: CollectionType): FlashcardImportContent {
+    /** What the file adds to a new collection. */
+    function read(text: string, type: CollectionType) {
         const result = readFlashcards(text, type);
 
         if ('reason' in result) {
             throw new Error(`Unexpected error: ${JSON.stringify(result)}`);
         }
 
-        return result;
+        const { newRows, duplicateCount, rowErrors, ignoredColumns } = compareWithFlashcards(result, [], type);
+        return { rows: newRows, repeatedRows: duplicateCount, rowErrors, ignoredColumns };
     }
 
     /** The flashcards without their generated fields. */
@@ -103,6 +105,16 @@ describe('readFlashcards', () => {
         expect(new Set(ids).size).toBe(2);
     });
 
+    it('uses the id column only for a collection that already exists', () => {
+        const text = 'ID,term,definition\n1,a,b\n1,c,d';
+
+        expect(read(text, 'definition')).toEqual(jasmine.objectContaining({ ignoredColumns: ['ID'], rowErrors: [] }));
+        expect(read(text, 'definition').rows.map(({ flashcard }) => flashcard.id)).not.toContain('1');
+        expect(readFlashcards(text, 'definition', true)).toEqual(
+            jasmine.objectContaining({ ignoredColumns: [], rowErrors: [{ row: 3, reason: 'repeatedId', firstRow: 2 }] }) as never
+        );
+    });
+
     it('names the columns it ignores', () => {
         const result = read(',word,sentance,translation,notes,\n1,kot,x,cat,y', 'translation');
 
@@ -181,6 +193,176 @@ describe('readFlashcards', () => {
             expect(readFlashcards(text, type) as unknown).toEqual(error);
         });
     }
+});
+
+describe('compareWithFlashcards', () => {
+    /** The result in short: new cards by their fields, updates by the id of the card. */
+    function compare(text: string, flashcards: IBaseFlashcard[], type: CollectionType) {
+        const content = readFlashcards(text, type, true);
+
+        if ('reason' in content) {
+            throw new Error(`Unexpected error: ${JSON.stringify(content)}`);
+        }
+
+        const { newRows, updates, unchangedCount, duplicateCount, rowErrors } = compareWithFlashcards(content, flashcards, type);
+        return {
+            added: newRows.map(({ flashcard: { id, createdAt, ...fields } }) => Object.values(fields)),
+            updated: Object.fromEntries(
+                updates.map(({ flashcard, changes }) => [flashcard.id, changes.map(({ field, before, after }) => [field, before, after])])
+            ),
+            unchanged: unchangedCount,
+            duplicates: duplicateCount,
+            errors: rowErrors
+        };
+    }
+
+    const nothing = { added: [], updated: {}, unchanged: 0, duplicates: 0, errors: [] };
+    const cat = { ...createTranslationFlashcard('a', 'kot', 'cat'), sentence: undefined, translatedSentence: '' };
+    const dog = createTranslationFlashcard('b', 'pies', 'dog');
+    const term = createDefinitionFlashcard('a', 'kot', 'zwierzę');
+    const createdAt = (seconds: number) => ({ createdAt: new Date(seconds * 1000) });
+
+    it('adds sentences to the cards with the same ids', () => {
+        const text = 'id,word,sentence,translation,translated sentence\na,kot,To kot.,cat,A cat.\nb,pies,sentence,dog,translated sentence';
+
+        expect(compare(text, [cat, dog], 'translation')).toEqual({
+            ...nothing,
+            updated: { a: [['sentence', '', 'To kot.'], ['translatedSentence', '', 'A cat.']] },
+            unchanged: 1
+        });
+    });
+
+    it('corrects the front and back of the card with the same id', () => {
+        expect(compare('id,word,translation\na,kotek,kitten', [cat], 'translation')).toEqual({
+            ...nothing,
+            updated: { a: [['word', 'kot', 'kotek'], ['translation', 'cat', 'kitten']] }
+        });
+        expect(compare('ID;Termin;Definicja\na;kotek;ssak', [term], 'definition')).toEqual({
+            ...nothing,
+            updated: { a: [['term', 'kot', 'kotek'], ['definition', 'zwierzę', 'ssak']] }
+        });
+    });
+
+    for (const [description, text] of [
+        ['without the id column', 'word,translation,sentence\nkot,cat,To kot.'],
+        ['with an empty id', 'id,word,translation,sentence\n,kot,cat,To kot.'],
+        ['with a changed id', 'id,word,translation,sentence\nA,kot,cat,To kot.']
+    ]) {
+        it(`matches a row ${description} by its front and back`, () => {
+            expect(compare(text, [cat], 'translation')).toEqual({ ...nothing, updated: { a: [['sentence', '', 'To kot.']] } });
+        });
+    }
+
+    it('finds nothing to change in a definition card with the same front and back', () => {
+        expect(compare('term,definition\nkot,zwierzę', [term], 'definition')).toEqual({ ...nothing, unchanged: 1 });
+    });
+
+    it('erases nothing when a cell is empty or a column is missing', () => {
+        expect(compare('id,word,translation,sentence,translated sentence\nb,pies,dog,,', [dog], 'translation')).toEqual({
+            ...nothing,
+            unchanged: 1
+        });
+        expect(compare('id,word,translation\nb,pies,hound', [dog], 'translation')).toEqual({
+            ...nothing,
+            updated: { b: [['translation', 'dog', 'hound']] }
+        });
+    });
+
+    it('gives the same result when the rows and columns are in another order', () => {
+        const text = 'id,word,translation,sentence\na,kot,cat,A\n,pies,dog,B\n,koń,horse,C\n,kot,cat,D';
+        const reordered = 'sentence,translation,id,word\nD,cat,,kot\nC,horse,,koń\nB,dog,,pies\nA,cat,a,kot';
+        const expected = {
+            added: [['koń', 'C', 'horse', '']],
+            updated: { a: [['sentence', '', 'A']], b: [['sentence', 'sentence', 'B']] },
+            unchanged: 0,
+            duplicates: 1,
+            errors: []
+        };
+
+        expect(compare(text, [cat, dog], 'translation')).toEqual(expected);
+        expect(compare(reordered, [cat, dog], 'translation')).toEqual(expected);
+    });
+
+    it('matches each of several cards with the same front and back once, starting from the oldest', () => {
+        const [newer, older] = [{ ...cat, ...createdAt(2), id: 'newer' }, { ...cat, ...createdAt(1), id: 'older' }];
+        const text = 'word,translation,sentence\nkot,cat,1\nkot,cat,2\nkot,cat,3';
+
+        expect(compare(text, [newer, older], 'translation')).toEqual({
+            ...nothing,
+            updated: { older: [['sentence', '', '1']], newer: [['sentence', '', '2']] },
+            duplicates: 1
+        });
+    });
+
+    it('adds rows that match no card, also with the id of a deleted card', () => {
+        const result = compare('id,term,definition\ndeleted,róża,kwiat\n,koń,zwierzę\na,kot,zwierzę', [term], 'definition');
+
+        expect(result).toEqual({ ...nothing, added: [['róża', 'kwiat'], ['koń', 'zwierzę']], unchanged: 1 });
+    });
+
+    it('looks for duplicates of new rows among the cards as they will be after the update', () => {
+        const text = 'id,term,definition\n,pies,ssak\n,kot,zwierzę\n,kot,zwierzę\na,pies,ssak';
+
+        expect(compare(text, [term], 'definition')).toEqual({
+            ...nothing,
+            added: [['kot', 'zwierzę']],
+            updated: { a: [['term', 'kot', 'pies'], ['definition', 'zwierzę', 'ssak']] },
+            duplicates: 2
+        });
+    });
+
+    it('allows an update that makes two cards the same', () => {
+        const text = 'id,term,definition\na,kot,zwierzę\nb,kot,zwierzę';
+
+        expect(compare(text, [term, createDefinitionFlashcard('b', 'kto', 'zwierzę')], 'definition')).toEqual({
+            ...nothing,
+            updated: { b: [['term', 'kto', 'kot']] },
+            unchanged: 1
+        });
+    });
+
+    it('uses the first of two rows with the same id, also when that row has an error', () => {
+        const text = 'id,term,definition\na,kotek,zwierzę\na,kocur,zwierzę\nb,,x\nb,y,x\nc,1,2,3\nc,1,2';
+
+        expect(compare(text, [term, createDefinitionFlashcard('b')], 'definition')).toEqual({
+            ...nothing,
+            updated: { a: [['term', 'kot', 'kotek']] },
+            errors: [
+                { row: 3, reason: 'repeatedId', firstRow: 2 },
+                { row: 4, reason: 'missingValue', column: 'term' },
+                { row: 5, reason: 'repeatedId', firstRow: 4 },
+                { row: 6, reason: 'tooManyValues' },
+                { row: 7, reason: 'repeatedId', firstRow: 6 }
+            ]
+        });
+    });
+
+    it('does not change a card whose row lacks a required value, not even by another row', () => {
+        const text = 'id,word,translation,sentence\na,kot,,To kot.\n,kot,cat,To kot.';
+
+        expect(compare(text, [cat], 'translation')).toEqual({
+            ...nothing,
+            duplicates: 1,
+            errors: [{ row: 2, reason: 'missingValue', column: 'translation' }]
+        });
+    });
+
+    it('ignores differences that reading a file removes', () => {
+        const stored = { ...dog, word: ' dzień\ndobry ', sentence: ' a\r\nb ', translatedSentence: null } as never;
+        const row = 'dzień dobry,"a\nb",dog,';
+
+        expect(compare(`id,word,sentence,translation,translated sentence\nb,${row}\n`, [stored], 'translation').unchanged).toBe(1);
+        expect(compare(`word,sentence,translation,translated sentence\n${row}\n`, [stored], 'translation').unchanged).toBe(1);
+    });
+
+    it('accepts a missing value when the card lacks it too', () => {
+        const blank = createDefinitionFlashcard('a', ' ', 'zwierzę');
+
+        expect(compare('id,term,definition\na,,zwierzę', [blank], 'definition')).toEqual({ ...nothing, unchanged: 1 });
+        expect(compare('id,term,definition\na,,', [blank], 'definition').errors).toEqual([
+            { row: 2, reason: 'missingValue', column: 'definition' }
+        ]);
+    });
 });
 
 describe('getFlashcardKey', () => {

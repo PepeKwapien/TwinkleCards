@@ -12,6 +12,9 @@
                 </li>
             }
         </ul>
+        @if (canUpdate) {
+            <p class="import-hint">{{ updateHintText }}</p>
+        }
     </div>
 }
 <div class="import-file">
@@ -33,36 +36,70 @@
 <div class="import-result" aria-live="polite">
     @if (errorText) {
         <p class="import-error">{{ errorText }}</p>
-    } @else if (content) {
+    } @else if (preview) {
         @if (newCount > 0) {
-            <p><strong>{{ toImportText }}</strong></p>
-        } @else {
+            <p><strong>{{ toAddText }}</strong></p>
+        }
+        @if (updateCount > 0) {
+            <p><strong>{{ toUpdateText }}</strong></p>
+        }
+        @if (newCount === 0 && updateCount === 0) {
             <p><strong>{{ nothingToImportText }}</strong></p>
         }
-        @if (duplicateCount > 0) {
+        @if (preview.unchangedCount > 0) {
+            <p>{{ unchangedText }}</p>
+        }
+        @if (preview.duplicateCount > 0) {
             <p>{{ duplicatesText }}</p>
         }
-        @if (content.rowErrors.length > 0) {
+        @if (preview.rowErrors.length > 0) {
             <p>{{ rowsWithErrorsText }}</p>
         }
-        @if (content.ignoredColumns.length > 0) {
+        @if (preview.ignoredColumns.length > 0) {
             <p>{{ ignoredColumnsText }}</p>
         }
     }
 </div>
-@if (content) {
-    @if (content.rowErrors.length > 0) {
+@if (preview) {
+    @if (preview.rowErrors.length > 0) {
         <ul class="import-list import-row-errors" tabindex="0" [attr.aria-label]="rowsWithErrorsText">
             @for (error of previewedRowErrors; track error.row) {
                 <li>{{ getRowErrorText(error) }}</li>
             }
-            @if (content.rowErrors.length > previewLimit) {
-                <li>{{ getMoreText(content.rowErrors.length) }}</li>
+            @if (preview.rowErrors.length > previewLimit) {
+                <li>{{ getMoreText(preview.rowErrors.length) }}</li>
+            }
+        </ul>
+    }
+    @if (updateCount > 0) {
+        <ul class="import-list import-updates" tabindex="0" [attr.aria-label]="toUpdateText">
+            @for (update of previewedUpdates; track update.flashcard.id) {
+                <li class="import-update">
+                    <strong>{{ getTitle(update) }}</strong>
+                    @for (change of update.changes; track change.field) {
+                        <p>{{ getFieldName(change) }}</p>
+                        <dl>
+                            <dt>{{ beforeText }}</dt>
+                            <dd>
+                                @if (change.before) {
+                                    {{ change.before }}
+                                } @else {
+                                    <em>{{ noTextBeforeText }}</em>
+                                }
+                            </dd>
+                            <dt>{{ afterText }}</dt>
+                            <dd>{{ change.after }}</dd>
+                        </dl>
+                    }
+                </li>
+            }
+            @if (updateCount > previewLimit) {
+                <li>{{ getMoreText(updateCount) }}</li>
             }
         </ul>
     }
     @if (newCount > 0) {
-        <ul class="import-list import-flashcards" tabindex="0" [attr.aria-label]="toImportText">
+        <ul class="import-list import-flashcards" tabindex="0" [attr.aria-label]="toAddText">
             @for (flashcard of previewedFlashcards; track flashcard.id) {
                 <li class="import-flashcard">
                     @for (side of getSides(flashcard); track $index) {

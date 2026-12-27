@@ -1,17 +1,23 @@
 import { IBaseFlashcard } from '../models/documents/flashcards/base-flashcard.interface';
 import { CollectionType } from '../types/collection-type.type';
 import {
+    FlashcardChange,
     FlashcardColumn,
     FlashcardImportContent,
     FlashcardImportFileError,
+    FlashcardImportPreview,
     FlashcardImportRow,
-    FlashcardImportRowError
+    FlashcardImportRowError,
+    FlashcardUpdate
 } from '../types/flashcard-import.type';
 import { parseCsv } from './csv.helper';
-import { getStoredSize } from './document-size.helper';
+import { applyUpdates, sortFromOldest } from './flashcard.helper';
 import { uid } from './uid.helper';
 
 const SEPARATORS = [',', ';', '\t'];
+
+/** The column that connects a row with the card it was exported from. */
+export const ID_COLUMN = 'id';
 
 export const FLASHCARD_COLUMNS: Record<CollectionType, FlashcardColumn[]> = {
     definition: [
@@ -52,15 +58,25 @@ export const FLASHCARD_COLUMNS: Record<CollectionType, FlashcardColumn[]> = {
 
 /** The same for flashcards that count as duplicates: the front and back are compared, but not the sentences. */
 export function getFlashcardKey(flashcard: IBaseFlashcard, type: CollectionType): string {
-    const fields = flashcard as unknown as Record<string, string | undefined>;
-
     return JSON.stringify(
-        FLASHCARD_COLUMNS[type].filter(({ required }) => required).map(({ field }) => (fields[field] ?? '').trim())
+        FLASHCARD_COLUMNS[type].filter(({ required }) => required).map((column) => cleanText(getText(flashcard, column), column))
     );
 }
 
-/** Turns the text of a CSV file into flashcards. Their creation dates are temporary and must be set when saving. */
-export function readFlashcards(text: string, type: CollectionType): FlashcardImportContent | FlashcardImportFileError {
+/** The text exactly as stored. Empty for optional fields that the card does not have. */
+export function getText(flashcard: IBaseFlashcard, { field }: FlashcardColumn): string {
+    return (flashcard as unknown as Record<string, string | null | undefined>)[field] ?? '';
+}
+
+/**
+ * Turns the text of a CSV file into flashcards. Their creation dates are temporary and must be set when saving.
+ * Ids are used only for a collection that already exists.
+ */
+export function readFlashcards(
+    text: string,
+    type: CollectionType,
+    usesIds: boolean = false
+): FlashcardImportContent | FlashcardImportFileError {
     const normalizedText = text.replace(/\r\n?/g, '\n');
     const { rows, unclosedQuoteRow } = parseCsv(normalizedText, detectSeparator(normalizedText));
 
@@ -90,18 +106,126 @@ export function readFlashcards(text: string, type: CollectionType): FlashcardImp
         return { reason: 'noRows' };
     }
 
+    const idIndex = usesIds ? names.findIndex((name) => normalizeName(name) === ID_COLUMN) : -1;
+
     return {
-        ...readRows(rows, names, columns, type),
+        ...readRows(rows, names, columns, idIndex, type),
         // A column without a name, such as row numbers added by another program, is shown as ""
-        ignoredColumns: names.filter((_, index) => !columns[index]).map((name) => name || '""')
+        ignoredColumns: names.filter((_, index) => !columns[index] && index !== idIndex).map((name) => name || '""')
     };
 }
 
-function readRows(rows: string[][], names: string[], columns: (FlashcardColumn | undefined)[], type: CollectionType) {
-    const correctRows: FlashcardImportRow[] = [];
+/** Finds out what the rows of a file change in a collection. */
+export function compareWithFlashcards(
+    { rows, rowErrors, ignoredColumns }: FlashcardImportContent,
+    flashcards: IBaseFlashcard[],
+    type: CollectionType
+): FlashcardImportPreview {
+    const matches = matchRows(rows, flashcards, type);
+    const errors = [...rowErrors];
+    const updates: FlashcardUpdate[] = [];
+    const unmatchedRows: FlashcardImportRow[] = [];
+    let unchangedCount = 0;
+
+    for (const row of rows) {
+        const flashcard = matches.get(row);
+        // A card can lack the value too, for example when its word is only a space. Its exported row is not an error.
+        const missingValues = row.missingValues.filter(
+            ({ column }) => !flashcard || cleanText(getText(flashcard, column), column) !== ''
+        );
+
+        if (missingValues.length > 0) {
+            errors.push({ row: row.row, reason: 'missingValue', column: missingValues.map(({ name }) => name).join(', ') });
+        } else if (!flashcard) {
+            unmatchedRows.push(row);
+        } else {
+            const changes = getChanges(flashcard, row.flashcard, type);
+
+            if (changes.length > 0) {
+                updates.push({ flashcard, changes });
+            } else {
+                unchangedCount++;
+            }
+        }
+    }
+
+    const keys = new Set(applyUpdates(flashcards, updates).map((flashcard) => getFlashcardKey(flashcard, type)));
+    const newRows = unmatchedRows.filter(({ key }) => {
+        const isNew = !keys.has(key);
+        keys.add(key);
+        return isNew;
+    });
+
+    return {
+        newRows,
+        updates,
+        unchangedCount,
+        duplicateCount: unmatchedRows.length - newRows.length,
+        rowErrors: errors.sort((a, b) => a.row - b.row),
+        ignoredColumns
+    };
+}
+
+/** Ids come first, in the whole file, so that the order of the rows does not matter. */
+function matchRows(
+    rows: FlashcardImportRow[],
+    flashcards: IBaseFlashcard[],
+    type: CollectionType
+): Map<FlashcardImportRow, IBaseFlashcard> {
+    const matches = new Map<FlashcardImportRow, IBaseFlashcard>();
+    const flashcardsById = new Map(flashcards.map((flashcard) => [flashcard.id, flashcard]));
+
+    for (const row of rows) {
+        const flashcard = flashcardsById.get(row.id);
+
+        if (flashcard) {
+            matches.set(row, flashcard);
+            flashcardsById.delete(row.id);
+        }
+    }
+
+    const flashcardsByKey = new Map<string, IBaseFlashcard[]>();
+
+    for (const flashcard of sortFromOldest([...flashcardsById.values()])) {
+        const key = getFlashcardKey(flashcard, type);
+        flashcardsByKey.set(key, [...(flashcardsByKey.get(key) ?? []), flashcard]);
+    }
+
+    for (const row of rows) {
+        if (!matches.has(row) && row.missingValues.length === 0) {
+            const flashcard = flashcardsByKey.get(row.key)?.shift();
+
+            if (flashcard) {
+                matches.set(row, flashcard);
+            }
+        }
+    }
+
+    return matches;
+}
+
+/** Empty values in the file change nothing. */
+function getChanges(flashcard: IBaseFlashcard, fromFile: IBaseFlashcard, type: CollectionType): FlashcardChange[] {
+    return FLASHCARD_COLUMNS[type]
+        .map((column) => ({
+            field: column.field,
+            text: column.text,
+            before: cleanText(getText(flashcard, column), column),
+            after: getText(fromFile, column)
+        }))
+        .filter(({ before, after }) => after !== '' && after !== before);
+}
+
+function readRows(
+    rows: string[][],
+    names: string[],
+    columns: (FlashcardColumn | undefined)[],
+    idIndex: number,
+    type: CollectionType
+): Pick<FlashcardImportContent, 'rows' | 'rowErrors'> {
+    const readableRows: FlashcardImportRow[] = [];
     const rowErrors: FlashcardImportRowError[] = [];
-    const keys = new Set<string>();
-    let repeatedRows = 0;
+    const rowsById = new Map<string, number>();
 
     rows.forEach((values, index) => {
         const row = index + 1;
@@ -110,44 +234,43 @@ function readRows(rows: string[][], names: string[], columns: (FlashcardColumn |
             return;
         }
 
+        const id = values[idIndex] ?? '';
+        const firstRow = rowsById.get(id);
+
+        // Also when this row has an error. The next row with the id must not change the card then.
+        if (id !== '' && firstRow === undefined) {
+            rowsById.set(id, row);
+        }
+
         if (!isEmptyRow(values.slice(names.length))) {
             rowErrors.push({ row, reason: 'tooManyValues' });
             return;
         }
 
+        if (firstRow !== undefined) {
+            rowErrors.push({ row, reason: 'repeatedId', firstRow });
+            return;
+        }
+
         // Optional fields that are not in the file are stored as empty text, as the flashcard form does
         const fields = Object.fromEntries(FLASHCARD_COLUMNS[type].map(({ field }) => [field, '']));
-        const missingNames: string[] = [];
+        const missingValues: FlashcardImportRow['missingValues'] = [];
 
         columns.forEach((column, columnIndex) => {
             if (column) {
-                const value = values[columnIndex] ?? '';
-                fields[column.field] = column.singleLine ? joinLines(value) : value;
+                fields[column.field] = cleanText(values[columnIndex] ?? '', column);
 
                 if (column.required && fields[column.field] === '') {
-                    missingNames.push(names[columnIndex]);
+                    missingValues.push({ column, name: names[columnIndex] });
                 }
             }
         });
 
-        if (missingNames.length > 0) {
-            rowErrors.push({ row, reason: 'missingValue', column: missingNames.join(', ') });
-            return;
-        }
-
         const flashcard: IBaseFlashcard = { id: uid(), createdAt: new Date(), ...fields };
-        const key = getFlashcardKey(flashcard, type);
-
-        if (keys.has(key)) {
-            repeatedRows++;
-            return;
-        }
-
-        keys.add(key);
-        correctRows.push({ flashcard, key, size: getStoredSize(flashcard) });
+        readableRows.push({ row, id, flashcard, key: getFlashcardKey(flashcard, type), missingValues });
     });
 
-    return { rows: correctRows, repeatedRows, rowErrors };
+    return { rows: readableRows, rowErrors };
 }
 
 /** The separator that gives the most known columns, then the most columns, in the first row. */
@@ -186,10 +309,15 @@ function normalizeName(name: string): string {
     return name.toLowerCase().replace(/[\s_-]/g, '');
 }
 
+/** The same for text from a file and for stored text, so that an unedited file differs in nothing. */
+function cleanText(value: string, { singleLine }: FlashcardColumn): string {
+    return singleLine ? joinLines(value) : value.replace(/\r\n?/g, '\n').trim();
+}
+
 /** Puts one space in place of line breaks and the spaces around them. */
 function joinLines(value: string): string {
     return value
-        .split('\n')
+        .split(/[\r\n]/)
         .map((line) => line.trim())
         .filter((line) => line !== '')
         .join(' ');

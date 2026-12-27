@@ -6,7 +6,7 @@ import { LanguageService } from 'src/app/services/language/language.service';
 import { ModalService } from 'src/app/services/modal/modal.service';
 import { FlashcardImportFieldComponent } from '../flashcard-import-field/flashcard-import-field.component';
 
-/** The window for importing flashcards into an existing collection. */
+/** The window for importing flashcards into an existing collection, or updating those that it has. */
 @Component({
     selector: 'app-flashcard-import-form',
     templateUrl: './flashcard-import-form.component.html',
@@ -64,7 +64,13 @@ export class FlashcardImportFormComponent implements OnChanges, AfterViewInit, O
         }
 
         await this._flashcardImport.save(async (flashcards) => {
-            await this._collectionRepository.createFlashcards(this.collectionId, flashcards);
+            const { updates } = this._flashcardImport;
+
+            if (updates.length > 0) {
+                await this._collectionRepository.updateFlashcards(this.collectionId, updates, flashcards);
+            } else {
+                await this._collectionRepository.createFlashcards(this.collectionId, flashcards);
+            }
 
             // While saving, this window may have been closed and another one opened
             if (!this._isClosed) {

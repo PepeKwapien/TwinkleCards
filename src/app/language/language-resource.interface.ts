@@ -65,13 +65,20 @@ export interface ILanguareResource {
     get removeFile(): string;
     get chooseCollectionTypeFirst(): string;
     get expectedColumns(): string;
-    getFlashcardsToImport(count: number): string;
+    get updateFlashcardsHint(): string;
+    getFlashcardsToAdd(count: number): string;
+    getFlashcardsToUpdate(count: number): string;
+    getUnchangedFlashcards(count: number): string;
     getDuplicatesSkipped(count: number): string;
     getRowsWithErrorsSkipped(count: number): string;
     getIgnoredColumns(names: string): string;
     getAndMore(count: number): string;
     getMissingValueError(row: number, column: string): string;
     getTooManyValuesError(row: number): string;
+    getRepeatedIdError(row: number, firstRow: number): string;
+    get textBefore(): string;
+    get textAfter(): string;
+    get noTextBefore(): string;
     get importButton(): string;
     get saving(): string;
     get nothingToImport(): string;
@@ -82,7 +89,13 @@ export interface ILanguareResource {
     get fileNotReadable(): string;
     get fileTooLarge(): string;
     get collectionTooLarge(): string;
+    get changesTooLarge(): string;
     get flashcardsNotSaved(): string;
+
+    // exporting flashcards to a file
+    get exportCsvButton(): string;
+    get exportedFileName(): string;
+    get csvSeparator(): string;
 
     // auth
     get hi(): string;

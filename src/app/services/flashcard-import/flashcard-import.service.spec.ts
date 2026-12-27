@@ -28,14 +28,20 @@ describe('FlashcardImportService', () => {
         'word,translation,sentence,translated sentence\n' +
         Array.from({ length: count }, (_, i) => `słowo ${i},word ${i},${sentence},${sentence}`).join('\n');
 
+    /** The numbers of rows to add, to update, unchanged and duplicate. */
+    const counts = () => {
+        const { newRows, updates, unchangedCount, duplicateCount } = service.preview!;
+        return [newRows.length, updates.length, unchangedCount, duplicateCount];
+    };
+
     it('skips rows that are already in the collection, for both types', async () => {
         setCollection('translation', [createTranslationFlashcard('1', 'zamek', 'castle')]);
         await choose('word,translation\nzamek,castle\nzamek,lock\nzamek,lock');
-        expect([service.newCount, service.duplicateCount]).toEqual([1, 2]);
+        expect(counts()).toEqual([1, 0, 1, 1]);
 
         setCollection('definition', [createDefinitionFlashcard('1', 'kot', 'zwierzę')]);
         await choose('term,definition\nkot,zwierzę');
-        expect([service.newCount, service.duplicateCount]).toEqual([0, 1]);
+        expect(counts()).toEqual([0, 0, 1, 0]);
         expect(service.isReady).toBeFalse();
         expect(service.isBlocked).toBeTrue();
     });
@@ -46,7 +52,7 @@ describe('FlashcardImportService', () => {
         expect(service.newCount).toBe(2);
 
         setCollection('definition', [createDefinitionFlashcard('1', 'b', '2')]);
-        expect([service.newCount, service.duplicateCount]).toEqual([1, 1]);
+        expect(counts()).toEqual([1, 0, 1, 0]);
         expect((await save()).map((flashcard) => (flashcard as IDefinitionFlashcard).term)).toEqual(['a']);
     });
 
@@ -130,6 +136,56 @@ describe('FlashcardImportService', () => {
 
         await choose(manyRows(10, 'x'.repeat(100)));
         expect(service.error?.reason).toBe('collectionTooLarge');
+    });
+
+    it('counts updates towards the size of the collection', async () => {
+        const flashcards = (count: number) =>
+            Array.from({ length: count }, (_, i) => ({
+                ...createTranslationFlashcard(`${i}`, `słowo ${i}`, `word ${i}`),
+                sentence: '',
+                translatedSentence: ''
+            }));
+
+        setCollection('translation', flashcards(1000));
+        await choose(manyRows(1000, 'x'.repeat(100)));
+        expect(counts()).toEqual([0, 1000, 0, 0]);
+        expect(service.isReady).toBeTrue();
+
+        setCollection('translation', flashcards(3000));
+        await choose(manyRows(3000, 'x'.repeat(100)));
+        expect(service.error?.reason).toBe('changesTooLarge');
+        expect(service.isReady).toBeFalse();
+        expect(await save()).toEqual([]);
+    });
+
+    it('uses ids only when the collection exists', async () => {
+        const text = 'id,term,definition\n1,b,2';
+        setCollection('definition', [createDefinitionFlashcard('1', 'a', '1')]);
+        await choose(text);
+        expect(service.canUpdate).toBeTrue();
+        expect(service.updates.map(({ flashcard }) => flashcard.id)).toEqual(['1']);
+        expect(service.preview!.ignoredColumns).toEqual([]);
+
+        service = new FlashcardImportService();
+        service.setTarget({ type: 'definition' });
+        await choose(text);
+        expect(service.canUpdate).toBeFalse();
+        expect(service.newCount).toBe(1);
+        expect(service.preview!.ignoredColumns).toEqual(['id']);
+    });
+
+    it('keeps the preview while saving, then compares again after a failure', async () => {
+        spyOn(console, 'error');
+        setCollection('definition', [createDefinitionFlashcard('1', 'a', '1')]);
+        await choose('id,term,definition\n1,b,1\n,c,1');
+        expect(counts()).toEqual([1, 1, 0, 0]);
+
+        await service.save(async () => {
+            setCollection('definition', [createDefinitionFlashcard('1', 'b', '1')]);
+            expect(counts()).toEqual([1, 1, 0, 0]);
+            throw new Error('refused');
+        });
+        expect(counts()).toEqual([1, 0, 1, 0]);
     });
 
     it('dates the flashcards after the existing ones and in the order of the file', async () => {

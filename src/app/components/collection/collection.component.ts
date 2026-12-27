@@ -15,6 +15,8 @@ import { IModalProperties } from 'src/app/types/modal-properties.type';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { MarkFlashcardsService } from 'src/app/services/mark-flashcards/mark-flashcards.service';
 import { LanguageService } from 'src/app/services/language/language.service';
+import { downloadText } from 'src/app/helpers/download.helper';
+import { getCsvFileName, writeFlashcards } from 'src/app/helpers/flashcard-export.helper';
 
 enum CollectionSortOptions {
     alphabeticalAsc = 'Alphabetical Ascending',
@@ -168,6 +170,10 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
         return this._languageService.languageResouce.importCsvButton;
     }
 
+    public get exportCsvText() {
+        return this._languageService.languageResouce.exportCsvButton;
+    }
+
     public get flipAllText() {
         return this._languageService.languageResouce.flipAll;
     }
@@ -298,6 +304,13 @@ export class CollectionComponent implements OnInit, AfterViewInit, OnDestroy {
 
     public openCreateFlashcardModal(): void {
         this.openModal(this._collection!.type === 'definition' ? this.definitionFlashcardForm : this.translationFlashcardForm);
+    }
+
+    /** Downloads all the flashcards, whatever the page shows at the moment. */
+    public exportFlashcards(): void {
+        const { name, flashcards, type } = this._collection!;
+        const texts = this._languageService.languageResouce;
+        downloadText(getCsvFileName(name, texts.exportedFileName), writeFlashcards(flashcards, type, texts));
     }
 
     public openModal(templateRef: TemplateRef<Element>, modalProperties?: IModalProperties): void {

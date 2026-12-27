@@ -27,9 +27,9 @@ What follows from this shape:
 
 - **Groups have no id.** They are looked up by name, or by comparing the whole object.
 - **A collection's name is stored twice**: in its own document and in the owner's group reference. Creating, renaming and deleting must update both. These are separate writes, not a transaction. `CollectionFormService` keeps the id of a collection that could not be added to its group, so that trying again does not create another one.
-- **Editing a flashcard rewrites the whole `flashcards` array** from local state. Creating, importing and deleting use `arrayUnion` and `arrayRemove`.
+- **Editing a flashcard rewrites the whole `flashcards` array** from local state. Creating, deleting, and importing only new cards use `arrayUnion` and `arrayRemove`. An import that updates cards is a transaction (`updateFlashcards`): it changes only the edited fields of what the server has at that moment.
 - **Sorting by date is the only record of the cards' order.** Cards from one file get creation dates one millisecond apart.
-- **A collection must fit in one Firestore document** (1 MiB), and opening it loads every card. An import may fill it up to 900,000 bytes, measured by `getStoredSize`.
+- **A collection must fit in one Firestore document** (1 MiB), and opening it loads every card. An import may fill it up to 900,000 bytes, updates included, measured by `getStoredSize`.
 - **Firestore cannot search text inside the embedded cards.** Current search filters the open collection in memory.
 - A collection's type is fixed at creation; `updateCollection` does not write it.
 - Marks ("learned" cards) belong to the collection, not to each viewer. Only the owner sees the controls.
@@ -56,7 +56,8 @@ The interceptor step applies only where the user's id is needed. Flashcard servi
 - `UserIdInterceptorService`: adds the current user's id to repository calls. It is not an HTTP interceptor.
 - `AuthService`: Google popup sign-in; creates the user document on first login.
 - `CollectionFormService`, `CollectionGroupFormService`, and one flashcard service per type: own the reactive form and the save.
-- `FlashcardImportService`: one import from a CSV file: reading, comparing with the collection, saving. Provided by the component that saves (`FlashcardImportFormComponent` for an existing collection, `CreateCollectionFormComponent` for a new one). Columns and their accepted names are in `flashcard-import.helper.ts`.
+- `FlashcardImportService`: one import from a CSV file: reading, comparing with the collection, saving. Provided by the component that saves (`FlashcardImportFormComponent` for an existing collection, `CreateCollectionFormComponent` for a new one). `flashcard-import.helper.ts` has the columns, their accepted names, and the rules that match rows with cards, by id and then by front and back.
+- Exporting has no service: `CollectionComponent` downloads the text made by `flashcard-export.helper.ts`. An unedited file must change nothing when it is imported, so a change to one side usually needs a change to the other.
 - `ModalService`: the app's single modal. `open(template)` shows content; `await getConfirmation({...})` returns a boolean.
 - `MarkFlashcardsService`: marks for the open collection; provided by `CollectionComponent`.
 - `LanguageService`: picks Polish or English from the browser language at startup.

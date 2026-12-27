@@ -63,7 +63,7 @@ describe('CreateCollectionFormComponent', () => {
         it(`creates a ${type} collection with the flashcards from a file`, async () => {
             const inputs = fill(type);
             await chooseFile(fixture, text);
-            expect(page()).toContain(texts.getFlashcardsToImport(1));
+            expect(page()).toContain(texts.getFlashcardsToAdd(1));
             expect(fakes.collectionRepository.createCollection).not.toHaveBeenCalled();
             await create();
 
@@ -77,6 +77,32 @@ describe('CreateCollectionFormComponent', () => {
             expect(close).toHaveBeenCalledTimes(1);
         });
     }
+
+    it('creates copies of exported flashcards, with ids of their own', async () => {
+        fill('definition');
+        await chooseFile(fixture, 'id,term,definition\n1,kot,zwierzę\n2,róża,kwiat');
+        expect(page()).toContain(texts.getFlashcardsToAdd(2));
+        expect(page()).toContain(texts.getIgnoredColumns('id'));
+        expect(page()).not.toContain(texts.updateFlashcardsHint);
+        await create();
+
+        const ids = fakes.collectionRepository.createCollection.calls.mostRecent().args[2]!.map(({ id }) => id);
+        expect(new Set([...ids, '1', '2']).size).toBe(4);
+    });
+
+    it('copies exported flashcards with the same front and back once and counts the others as duplicates', async () => {
+        fill('translation');
+        await chooseFile(fixture, 'id,word,sentence,translation\n1,kot,To kot.,cat\n2,kot,,cat\n3,pies,,dog');
+        expect(page()).toContain(texts.getFlashcardsToAdd(2));
+        expect(page()).toContain(texts.getDuplicatesSkipped(1));
+        await create();
+
+        const flashcards = fakes.collectionRepository.createCollection.calls.mostRecent().args[2]!;
+        expect(flashcards.map(({ id, createdAt, ...fields }) => fields as unknown)).toEqual([
+            { word: 'kot', sentence: 'To kot.', translation: 'cat', translatedSentence: '' },
+            { word: 'pies', sentence: '', translation: 'dog', translatedSentence: '' }
+        ]);
+    });
 
     it('creates an empty collection without a file', async () => {
         const inputs = fill('definition');
@@ -106,7 +132,7 @@ describe('CreateCollectionFormComponent', () => {
         fixture.nativeElement.querySelector('input[value=translation]').click();
         fixture.detectChanges();
 
-        expect(page()).toContain(texts.getFlashcardsToImport(1));
+        expect(page()).toContain(texts.getFlashcardsToAdd(1));
         expect(createButton().disabled).toBeFalse();
     });
 
@@ -141,7 +167,7 @@ describe('CreateCollectionFormComponent', () => {
         await chooseFile(fixture, 'term,definition\nkot,zwierzę');
         await create();
         expect(page()).toContain(texts.flashcardsNotSaved);
-        expect(page()).toContain(texts.getFlashcardsToImport(1));
+        expect(page()).toContain(texts.getFlashcardsToAdd(1));
         expect(close).not.toHaveBeenCalled();
 
         await create();

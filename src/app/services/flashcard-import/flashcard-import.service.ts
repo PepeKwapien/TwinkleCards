@@ -1,9 +1,15 @@
 import { Injectable } from '@angular/core';
 import { getStoredSize } from 'src/app/helpers/document-size.helper';
-import { getFlashcardKey, readFlashcards } from 'src/app/helpers/flashcard-import.helper';
+import { compareWithFlashcards, readFlashcards } from 'src/app/helpers/flashcard-import.helper';
+import { applyUpdates, getCreationTime } from 'src/app/helpers/flashcard.helper';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { CollectionType } from 'src/app/types/collection-type.type';
-import { FlashcardImportContent, FlashcardImportFileError, FlashcardImportRow } from 'src/app/types/flashcard-import.type';
+import {
+    FlashcardImportContent,
+    FlashcardImportFileError,
+    FlashcardImportPreview,
+    FlashcardUpdate
+} from 'src/app/types/flashcard-import.type';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 // A Firestore document can hold 1,048,576 bytes. The rest is left for learned marks and later edits.
@@ -15,7 +21,7 @@ export type FlashcardImportTarget = {
     flashcards?: IBaseFlashcard[];
 };
 
-/** One import: the chosen file, what will be added from it, and the save. Provide it in the component that saves. */
+/** One import: the chosen file, what will be added and updated from it, and the save. Provide it in the component that saves. */
 @Injectable()
 export class FlashcardImportService {
     private _target: FlashcardImportTarget = { type: '' };
@@ -24,8 +30,8 @@ export class FlashcardImportService {
     private _fileError: FlashcardImportFileError | undefined;
     private _contentError: FlashcardImportFileError | undefined;
     private _content: FlashcardImportContent | undefined;
-    private _newRows: FlashcardImportRow[] = [];
-    private _isCollectionTooLarge: boolean = false;
+    private _preview: FlashcardImportPreview | undefined;
+    private _sizeError: FlashcardImportFileError | undefined;
     private _firstCreationTime: number | undefined;
     private _isSaving: boolean = false;
     private _isSaveFailed: boolean = false;
@@ -38,31 +44,35 @@ export class FlashcardImportService {
         return this._file?.name;
     }
 
-    public get error(): FlashcardImportFileError | undefined {
-        return this._fileError ?? this._contentError ?? (this._isCollectionTooLarge ? { reason: 'collectionTooLarge' } : undefined);
+    /** Whether the collection already exists, so that its flashcards can be updated. */
+    public get canUpdate(): boolean {
+        return this._target.flashcards !== undefined;
     }
 
-    /** What was found in the file. Undefined without a file, or when the file cannot be used. */
-    public get content(): FlashcardImportContent | undefined {
-        return this.error ? undefined : this._content;
+    public get error(): FlashcardImportFileError | undefined {
+        return this._fileError ?? this._contentError ?? this._sizeError;
+    }
+
+    /** What the file will change. Undefined without a file, or when the file cannot be used. */
+    public get preview(): FlashcardImportPreview | undefined {
+        return this.error ? undefined : this._preview;
     }
 
     public get newFlashcards(): IBaseFlashcard[] {
-        return this._newRows.map(({ flashcard }) => flashcard);
+        return this._preview?.newRows.map(({ flashcard }) => flashcard) ?? [];
     }
 
     public get newCount(): number {
-        return this._newRows.length;
+        return this._preview?.newRows.length ?? 0;
     }
 
-    /** Rows repeated in the file, and rows that are already in the collection. */
-    public get duplicateCount(): number {
-        return this._content ? this._content.repeatedRows + this._content.rows.length - this._newRows.length : 0;
+    public get updates(): FlashcardUpdate[] {
+        return this._preview?.updates ?? [];
     }
 
     /** Whether there is a file with something to save. */
     public get isReady(): boolean {
-        return this.content !== undefined && this._newRows.length > 0;
+        return this.preview !== undefined && this._hasChanges;
     }
 
     /** Whether a file is chosen that cannot be saved, or that is still being read. */
@@ -78,6 +88,10 @@ export class FlashcardImportService {
         return this._isSaveFailed;
     }
 
+    private get _hasChanges(): boolean {
+        return this.newCount + this.updates.length > 0;
+    }
+
     /** Call it again whenever the collection changes, for example after an edit in another tab. */
     public setTarget(target: FlashcardImportTarget): void {
         const isTypeChanged = target.type !== this._target.type;
@@ -85,7 +99,8 @@ export class FlashcardImportService {
 
         if (isTypeChanged) {
             this._readText();
-        } else {
+        } else if (!this._isSaving) {
+            // The saved flashcards arrive before the save ends. Until then the preview must not say that nothing is new.
             this._compareWithCollection();
         }
     }
@@ -123,8 +138,8 @@ export class FlashcardImportService {
     }
 
     /**
-     * Passes the new flashcards to the given function, or none when no file is chosen.
-     * They are identical when saving again after a failure, so they cannot be added twice.
+     * Passes the new flashcards to the given function, or none when no file is chosen. The updates are in `updates`.
+     * New flashcards are identical when saving again after a failure, so they cannot be added twice.
      */
     public async save(write: (flashcards: IBaseFlashcard[]) => Promise<void>): Promise<void> {
         if (this._isSaving || this.isBlocked) {
@@ -145,6 +160,7 @@ export class FlashcardImportService {
             this._isSaveFailed = true;
         } finally {
             this._isSaving = false;
+            this._compareWithCollection();
         }
     }
 
@@ -165,7 +181,7 @@ export class FlashcardImportService {
         this._firstCreationTime = undefined;
 
         if (this._text !== undefined && this.type) {
-            const result = readFlashcards(this._text, this.type);
+            const result = readFlashcards(this._text, this.type, this.canUpdate);
 
             if ('reason' in result) {
                 this._contentError = result;
@@ -178,8 +194,8 @@ export class FlashcardImportService {
     }
 
     private _compareWithCollection(): void {
-        this._newRows = [];
-        this._isCollectionTooLarge = false;
+        this._preview = undefined;
+        this._sizeError = undefined;
 
         if (!this._content || !this.type) {
             return;
@@ -188,21 +204,18 @@ export class FlashcardImportService {
         // The collection includes the imported flashcards as soon as saving starts. They are not duplicates of themselves.
         const importedIds = new Set(this._content.rows.map(({ flashcard }) => flashcard.id));
         const flashcards = (this._target.flashcards ?? []).filter(({ id }) => !importedIds.has(id));
-        const type = this.type;
-        const existingKeys = new Set(flashcards.map((flashcard) => getFlashcardKey(flashcard, type)));
+        this._preview = compareWithFlashcards(this._content, flashcards, this.type);
 
-        this._newRows = this._content.rows.filter(({ key }) => !existingKeys.has(key));
+        const flashcardsAfterImport = [...applyUpdates(flashcards, this.updates), ...this.newFlashcards];
 
-        const sizeAfterImport = this._newRows.reduce(
-            (total, { size }) => total + size,
-            getStoredSize({ ...this._target, flashcards })
-        );
-        this._isCollectionTooLarge = this._newRows.length > 0 && sizeAfterImport > MAX_COLLECTION_SIZE;
+        if (this._hasChanges && getStoredSize({ ...this._target, flashcards: flashcardsAfterImport }) > MAX_COLLECTION_SIZE) {
+            this._sizeError = { reason: this.updates.length > 0 ? 'changesTooLarge' : 'collectionTooLarge' };
+        }
     }
 
     /** Sorting by date must keep the order of the file, so each flashcard is a millisecond newer than the previous one. */
     private _createFlashcards(): IBaseFlashcard[] {
-        if (!this._content) {
+        if (!this._content || !this._preview) {
             return [];
         }
 
@@ -211,7 +224,7 @@ export class FlashcardImportService {
             this._getLastCreationTime() + 1,
             Date.now() - rows.length + 1
         ));
-        const newRows = new Set(this._newRows);
+        const newRows = new Set(this._preview.newRows);
 
         return rows.flatMap((row, index) =>
             newRows.has(row) ? [{ ...row.flashcard, createdAt: new Date(firstCreationTime + index) }] : []
@@ -219,9 +232,6 @@ export class FlashcardImportService {
     }
 
     private _getLastCreationTime(): number {
-        return (this._target.flashcards ?? []).reduce(
-            (last, { createdAt }) => Math.max(last, (createdAt instanceof Date ? createdAt : createdAt.toDate()).getTime()),
-            0
-        );
+        return (this._target.flashcards ?? []).reduce((last, flashcard) => Math.max(last, getCreationTime(flashcard)), 0);
     }
 }

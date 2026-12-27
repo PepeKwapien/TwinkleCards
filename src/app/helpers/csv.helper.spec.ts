@@ -1,4 +1,20 @@
-import { parseCsv } from './csv.helper';
+import { parseCsv, writeCsv } from './csv.helper';
+
+describe('writeCsv', () => {
+    it('puts only the values that need it in quotation marks', () => {
+        expect(writeCsv([['a b', 'c,d', 'e;f', '"g"', 'h\ni', ' j', ''], ['k']], ';')).toBe(
+            'a b;"c,d";"e;f";"""g""";"h\ni";" j";\r\nk\r\n'
+        );
+    });
+
+    it('is read back as the same values', () => {
+        const rows = [['a,b', 'c;d', 'e\tf'], ['"', '""', 'say "hi"'], ['=1+1', 'x\n\ny', "'"]];
+
+        for (const separator of [',', ';', '\t']) {
+            expect(parseCsv(writeCsv(rows, separator).replace(/\r\n/g, '\n'), separator).rows).toEqual(rows);
+        }
+    });
+});
 
 describe('parseCsv', () => {
     it('keeps separators, quotation marks and line breaks inside quoted values', () => {

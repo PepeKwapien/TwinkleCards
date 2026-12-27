@@ -9,9 +9,17 @@ import { FLASHCARD_COLUMNS } from 'src/app/helpers/flashcard-import.helper';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { FlashcardImportService } from 'src/app/services/flashcard-import/flashcard-import.service';
 import { LanguageService } from 'src/app/services/language/language.service';
-import { FlashcardImportContent, FlashcardImportRowError } from 'src/app/types/flashcard-import.type';
+import {
+    FlashcardChange,
+    FlashcardImportPreview,
+    FlashcardImportRowError,
+    FlashcardUpdate
+} from 'src/app/types/flashcard-import.type';
 
-/** Chooses a CSV file and previews its flashcards. The parent provides FlashcardImportService, sets its target and saves. */
+/**
+ * Chooses a CSV file and previews what it adds and updates.
+ * The parent provides FlashcardImportService, sets its target and saves.
+ */
 @Component({
     selector: 'app-flashcard-import-field',
     templateUrl: './flashcard-import-field.component.html',
@@ -38,6 +46,10 @@ export class FlashcardImportFieldComponent {
         return this._flashcardImport.type !== undefined;
     }
 
+    public get canUpdate(): boolean {
+        return this._flashcardImport.canUpdate;
+    }
+
     public get isSaving(): boolean {
         return this._flashcardImport.isSaving;
     }
@@ -59,16 +71,20 @@ export class FlashcardImportFieldComponent {
         return this.optional ? this.optionalText : '';
     }
 
-    public get content(): FlashcardImportContent | undefined {
-        return this._flashcardImport.content;
+    public get preview(): FlashcardImportPreview | undefined {
+        return this._flashcardImport.preview;
     }
 
     public get newCount(): number {
         return this._flashcardImport.newCount;
     }
 
-    public get duplicateCount(): number {
-        return this._flashcardImport.duplicateCount;
+    public get updateCount(): number {
+        return this._flashcardImport.updates.length;
+    }
+
+    public get previewedUpdates(): FlashcardUpdate[] {
+        return this._flashcardImport.updates.slice(0, this.previewLimit);
     }
 
     public get previewedFlashcards(): IBaseFlashcard[] {
@@ -76,7 +92,7 @@ export class FlashcardImportFieldComponent {
     }
 
     public get previewedRowErrors(): FlashcardImportRowError[] {
-        return this.content?.rowErrors.slice(0, this.previewLimit) ?? [];
+        return this.preview?.rowErrors.slice(0, this.previewLimit) ?? [];
     }
 
     public get errorText(): string | undefined {
@@ -94,6 +110,8 @@ export class FlashcardImportFieldComponent {
                 return texts.noFlashcardsInFile;
             case 'collectionTooLarge':
                 return texts.collectionTooLarge;
+            case 'changesTooLarge':
+                return texts.changesTooLarge;
             case 'unclosedQuote':
                 return texts.getUnclosedQuoteError(error.row);
             case 'missingColumns':
@@ -111,6 +129,10 @@ export class FlashcardImportFieldComponent {
         return this._languageService.languageResouce.expectedColumns;
     }
 
+    public get updateHintText(): string {
+        return this._languageService.languageResouce.updateFlashcardsHint;
+    }
+
     public get chooseFileText(): string {
         return this._languageService.languageResouce.chooseFile;
     }
@@ -119,20 +141,40 @@ export class FlashcardImportFieldComponent {
         return this._languageService.languageResouce.removeFile;
     }
 
-    public get toImportText(): string {
-        return this._languageService.languageResouce.getFlashcardsToImport(this.newCount);
+    public get toAddText(): string {
+        return this._languageService.languageResouce.getFlashcardsToAdd(this.newCount);
+    }
+
+    public get toUpdateText(): string {
+        return this._languageService.languageResouce.getFlashcardsToUpdate(this.updateCount);
+    }
+
+    public get unchangedText(): string {
+        return this._languageService.languageResouce.getUnchangedFlashcards(this.preview?.unchangedCount ?? 0);
     }
 
     public get duplicatesText(): string {
-        return this._languageService.languageResouce.getDuplicatesSkipped(this.duplicateCount);
+        return this._languageService.languageResouce.getDuplicatesSkipped(this.preview?.duplicateCount ?? 0);
     }
 
     public get rowsWithErrorsText(): string {
-        return this._languageService.languageResouce.getRowsWithErrorsSkipped(this.content?.rowErrors.length ?? 0);
+        return this._languageService.languageResouce.getRowsWithErrorsSkipped(this.preview?.rowErrors.length ?? 0);
     }
 
     public get ignoredColumnsText(): string {
-        return this._languageService.languageResouce.getIgnoredColumns(this.content?.ignoredColumns.join(', ') ?? '');
+        return this._languageService.languageResouce.getIgnoredColumns(this.preview?.ignoredColumns.join(', ') ?? '');
+    }
+
+    public get beforeText(): string {
+        return this._languageService.languageResouce.textBefore;
+    }
+
+    public get afterText(): string {
+        return this._languageService.languageResouce.textAfter;
+    }
+
+    public get noTextBeforeText(): string {
+        return this._languageService.languageResouce.noTextBefore;
     }
 
     public get nothingToImportText(): string {
@@ -171,9 +213,25 @@ export class FlashcardImportFieldComponent {
     }
 
     public getRowErrorText(error: FlashcardImportRowError): string {
-        return error.reason === 'missingValue'
-            ? this._languageService.languageResouce.getMissingValueError(error.row, error.column)
-            : this._languageService.languageResouce.getTooManyValuesError(error.row);
+        const texts = this._languageService.languageResouce;
+
+        switch (error.reason) {
+            case 'missingValue':
+                return texts.getMissingValueError(error.row, error.column);
+            case 'tooManyValues':
+                return texts.getTooManyValuesError(error.row);
+            case 'repeatedId':
+                return texts.getRepeatedIdError(error.row, error.firstRow);
+        }
+    }
+
+    /** The word or term by which the user knows the card. */
+    public getTitle({ flashcard }: FlashcardUpdate): string {
+        return getFrontsideFlashcardHeader(flashcard);
+    }
+
+    public getFieldName({ text }: FlashcardChange): string {
+        return this._languageService.languageResouce[text];
     }
 
     public getSides(flashcard: IBaseFlashcard): { header: string; body: string }[] {

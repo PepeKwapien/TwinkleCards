@@ -321,8 +321,20 @@ export class Polish implements ILanguareResource {
         return 'Pierwszy wiersz musi zawierać nazwy kolumn, w dowolnej kolejności:';
     }
 
-    getFlashcardsToImport(count: number): string {
-        return `Do zaimportowania: ${count}`;
+    get updateFlashcardsHint(): string {
+        return 'Aby zmienić istniejące fiszki, wyeksportuj kolekcję, edytuj plik i zaimportuj go tutaj. Zachowaj kolumnę id. Puste komórki i brakujące wiersze niczego nie zmieniają.';
+    }
+
+    getFlashcardsToAdd(count: number): string {
+        return `Do dodania: ${count}`;
+    }
+
+    getFlashcardsToUpdate(count: number): string {
+        return `Do zaktualizowania: ${count}`;
+    }
+
+    getUnchangedFlashcards(count: number): string {
+        return `Bez zmian: ${count}`;
     }
 
     getDuplicatesSkipped(count: number): string {
@@ -347,6 +359,22 @@ export class Polish implements ILanguareResource {
 
     getTooManyValuesError(row: number): string {
         return `Wiersz ${row}: więcej wartości niż kolumn. Tekst zawierający znak oddzielający kolumny musi być w cudzysłowie (").`;
+    }
+
+    getRepeatedIdError(row: number, firstRow: number): string {
+        return `Wiersz ${row}: to samo id co w wierszu ${firstRow}`;
+    }
+
+    get textBefore(): string {
+        return 'Było';
+    }
+
+    get textAfter(): string {
+        return 'Będzie';
+    }
+
+    get noTextBefore(): string {
+        return 'puste';
     }
 
     get importButton(): string {
@@ -389,7 +417,24 @@ export class Polish implements ILanguareResource {
         return 'Te fiszki nie zmieszczą się w jednej kolekcji. Podziel plik na kilka kolekcji.';
     }
 
+    get changesTooLarge(): string {
+        return 'Z tymi zmianami kolekcja byłaby za duża. Zaimportuj mniej zmian naraz lub skróć teksty.';
+    }
+
     get flashcardsNotSaved(): string {
         return 'Nie udało się zapisać fiszek. Spróbuj ponownie.';
+    }
+
+    get exportCsvButton(): string {
+        return 'Eksportuj CSV';
+    }
+
+    get exportedFileName(): string {
+        return 'fiszki';
+    }
+
+    // The one that Excel expects in this language
+    get csvSeparator(): string {
+        return ';';
     }
 }

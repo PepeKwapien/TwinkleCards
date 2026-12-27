@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Timestamp } from '@angular/fire/firestore';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
@@ -98,12 +99,55 @@ describe('CollectionComponent', () => {
         expect(fixture.nativeElement.querySelector('.divider-tab')).toBeNull();
     });
 
+    const findButton = (text: string) =>
+        Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('button')).find((button) =>
+            button.textContent!.includes(text)
+        );
+
+    describe('exporting', () => {
+        const exportButton = () => findButton(TestBed.inject(LanguageService).languageResouce.exportCsvButton);
+
+        it('downloads all the flashcards from the oldest, whatever is on the page', async () => {
+            const flashcards = Array.from({ length: 60 }, (_, i) => ({
+                ...createDefinitionFlashcard(`${i}`, `term ${i}`),
+                createdAt: Timestamp.fromMillis(100 - i)
+            }));
+            const { collectionRepository } = await render('definition', flashcards, ['1', '2']);
+            const createObjectURL = spyOn(URL, 'createObjectURL').and.returnValue('blob:cards');
+            let link: HTMLAnchorElement | undefined;
+            spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (this: HTMLAnchorElement) {
+                link = this;
+            });
+            const countCalls = () =>
+                Object.values(collectionRepository).reduce((count, method) => count + (method.calls?.count() ?? 0), 0);
+            const callsBefore = countCalls();
+            fixture.componentInstance.sort('Alphabetical Ascending' as never);
+            fixture.componentInstance.filter('term 5');
+            exportButton()!.click();
+
+            expect(link!.href).toBe('blob:cards');
+            expect(link!.download).toBe('Deck.csv');
+            const bytes = new Uint8Array(await (createObjectURL.calls.mostRecent().args[0] as Blob).arrayBuffer());
+            expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+            const ids = new TextDecoder().decode(bytes).trim().split('\r\n').slice(1).map((row) => row.split(/[,;]/)[0]);
+            expect(ids).toEqual(flashcards.map(({ id }) => id).reverse());
+            expect(countCalls()).toBe(callsBefore);
+        });
+
+        it('is offered only to the owner', async () => {
+            await render('definition', cards());
+            expect(exportButton()).toBeDefined();
+
+            for (const userId of [null, 'someone else']) {
+                TestBed.resetTestingModule();
+                await render('definition', cards(), [], userId);
+                expect(exportButton()).toBeUndefined();
+            }
+        });
+    });
+
     describe('importing', () => {
-        const importButton = () => {
-            const text = TestBed.inject(LanguageService).languageResouce.importCsvButton;
-            const buttons = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('button'));
-            return buttons.find((button) => button.textContent!.includes(text));
-        };
+        const importButton = () => findButton(TestBed.inject(LanguageService).languageResouce.importCsvButton);
 
         for (const type of ['definition', 'translation'] as const) {
             it(`opens the window for an empty ${type} collection`, async () => {

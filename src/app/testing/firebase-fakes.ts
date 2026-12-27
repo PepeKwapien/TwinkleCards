@@ -28,6 +28,7 @@ export function createFirebaseFakes(userId: string | null = OWNER_ID) {
             createFlashcard: Promise.resolve(),
             createFlashcards: Promise.resolve(),
             updateFlashcard: Promise.resolve(),
+            updateFlashcards: Promise.resolve(),
             deleteFlashcard: Promise.resolve(),
             markFlashcard: Promise.resolve(),
             unmarkFlashcard: Promise.resolve(),

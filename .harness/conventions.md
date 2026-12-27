@@ -37,6 +37,7 @@ Specs sit next to the source (Jasmine and Karma). Tests must never reach a Fireb
 
 - `createFirebaseFakes()` for components and services: fake auth and repositories, with streams the test controls.
 - `createOfflineFirestore()` for repositories: a real client that never connects. Do not await its writes.
+- `FakeFirestoreServer` for transactions, together with the offline client: they would reach the server without it.
 - `chooseFile()` for the import field: chooses a file and waits until it is read.
 
 Import the real feature module instead of declaring a component on its own, so that missing declarations are caught.

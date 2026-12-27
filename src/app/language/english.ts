@@ -320,8 +320,20 @@ export class English implements ILanguareResource {
         return 'The first row must name the columns, in any order:';
     }
 
-    getFlashcardsToImport(count: number): string {
-        return `To import: ${count}`;
+    get updateFlashcardsHint(): string {
+        return 'To change existing flashcards, export the collection, edit the file and import it here. Keep the id column. Empty cells and missing rows change nothing.';
+    }
+
+    getFlashcardsToAdd(count: number): string {
+        return `To add: ${count}`;
+    }
+
+    getFlashcardsToUpdate(count: number): string {
+        return `To update: ${count}`;
+    }
+
+    getUnchangedFlashcards(count: number): string {
+        return `Unchanged: ${count}`;
     }
 
     getDuplicatesSkipped(count: number): string {
@@ -346,6 +358,22 @@ export class English implements ILanguareResource {
 
     getTooManyValuesError(row: number): string {
         return `Row ${row}: more values than columns. Text that contains the column separator must be in quotation marks (").`;
+    }
+
+    getRepeatedIdError(row: number, firstRow: number): string {
+        return `Row ${row}: the same id as in row ${firstRow}`;
+    }
+
+    get textBefore(): string {
+        return 'Before';
+    }
+
+    get textAfter(): string {
+        return 'After';
+    }
+
+    get noTextBefore(): string {
+        return 'empty';
     }
 
     get importButton(): string {
@@ -388,7 +416,24 @@ export class English implements ILanguareResource {
         return 'These flashcards will not fit in one collection. Split the file between several collections.';
     }
 
+    get changesTooLarge(): string {
+        return 'The collection would be too large with these changes. Import fewer changes at once or shorten the texts.';
+    }
+
     get flashcardsNotSaved(): string {
         return 'The flashcards could not be saved. Try again.';
+    }
+
+    get exportCsvButton(): string {
+        return 'Export CSV';
+    }
+
+    get exportedFileName(): string {
+        return 'flashcards';
+    }
+
+    // The one that Excel expects in this language
+    get csvSeparator(): string {
+        return ',';
     }
 }

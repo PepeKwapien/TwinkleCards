@@ -29,6 +29,9 @@
                             <button class="button button-secondary" (click)="openModal(flashcardImportForm)">
                                 <span class="icon icon-upload"></span>{{ importCsvText }}
                             </button>
+                            <button class="button button-secondary" (click)="exportFlashcards()">
+                                <span class="icon icon-download"></span>{{ exportCsvText }}
+                            </button>
                         }
                         <button class="button button-secondary" (click)="flip()" [disabled]="noFlashcardsOnScreen">
                             <span class="icon icon-360"></span>{{ flipAllText }}

@@ -1,6 +1,7 @@
 import { EnvironmentInjector, Injectable, OnDestroy, runInInjectionContext } from '@angular/core';
 import {
     Firestore,
+    Transaction,
     Unsubscribe,
     arrayRemove,
     arrayUnion,
@@ -9,8 +10,10 @@ import {
     doc,
     getDoc,
     onSnapshot,
+    runTransaction,
     setDoc,
-    updateDoc
+    updateDoc,
+    waitForPendingWrites
 } from '@angular/fire/firestore';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -18,6 +21,8 @@ import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashca
 import { IDefinitionFlashcard } from 'src/app/models/documents/flashcards/definition-flashcard.interface';
 import { ITranslationFlashcard } from 'src/app/models/documents/flashcards/translation-flashcard.interface';
 import { CollectionInputs } from 'src/app/types/collection-inputs.type';
+import { FlashcardUpdate } from 'src/app/types/flashcard-import.type';
+import { applyUpdates } from 'src/app/helpers/flashcard.helper';
 
 @Injectable({
     providedIn: 'root'
@@ -99,6 +104,44 @@ export class CollectionRepositoryService implements OnDestroy {
     /** Adds all the flashcards in one write. Those already stored are kept, also when they were added in another tab. */
     public async createFlashcards(collectionId: string, flashcards: IBaseFlashcard[]): Promise<void> {
         await updateDoc(doc(this._firestore, this._collectionName, collectionId), { flashcards: arrayUnion(...flashcards) });
+    }
+
+    /**
+     * Updates and adds flashcards in one write, starting from what the server has at that moment.
+     * Everything else that was changed in another tab is kept. It can be repeated after a failure.
+     */
+    public async updateFlashcards(
+        collectionId: string,
+        updates: FlashcardUpdate[],
+        newFlashcards: IBaseFlashcard[]
+    ): Promise<void> {
+        const reference = doc(this._firestore, this._collectionName, collectionId);
+
+        const update = async (transaction: Transaction) => {
+            const collection = (await transaction.get(reference)).data() as CollectionDocument | undefined;
+
+            if (!collection) {
+                throw new Error('The collection does not exist');
+            }
+
+            const storedIds = new Set(collection.flashcards.map(({ id }) => id));
+            const flashcardsToAdd = newFlashcards.filter(({ id }) => !storedIds.has(id));
+            transaction.update(reference, { flashcards: [...applyUpdates(collection.flashcards, updates), ...flashcardsToAdd] });
+        };
+
+        // An earlier edit that has not reached the server yet would undo this one, because it replaces all the flashcards
+        await runInInjectionContext(this._injector, () => waitForPendingWrites(this._firestore));
+
+        try {
+            await runInInjectionContext(this._injector, () => runTransaction(this._firestore, update));
+        } catch (error) {
+            if ((error as { code?: string }).code !== 'unavailable') {
+                throw error;
+            }
+
+            // Firestore holds other writes back until the device is online again, but a transaction fails after a few seconds
+            await this.updateFlashcards(collectionId, updates, newFlashcards);
+        }
     }
 
     public async updateFlashcard(collectionId: string, flashcard: IBaseFlashcard): Promise<void> {
