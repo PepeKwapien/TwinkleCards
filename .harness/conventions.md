@@ -11,7 +11,7 @@ Follow the existing code unless the user has agreed to a change of direction.
 - Private members start with `_`. Templates read state through public getters.
 - Import with `src/app/...` paths.
 - Interfaces start with `I`. Use `@Input({ required: true })` for mandatory inputs.
-- Components do not call Firestore; add a repository method.
+- Components do not call Firestore; add a repository method. Wrap reads and listeners there in `runInInjectionContext`, or the screen may not update when data arrives.
 - Unsubscribe in `ngOnDestroy`.
 - Create and edit forms are thin wrappers around a shared form body, which takes a `buttonTemplate` and `buttonCallback`.
 
@@ -27,7 +27,7 @@ Follow the existing code unless the user has agreed to a change of direction.
 
 - The look is described in [design.md](design.md). Build new screens from its blocks before adding styles.
 - Global SCSS partials are in `src/styles/` and use `@import`. Take colors from `color.scss` and sizes, fonts and shadows from `shared.scss`; do not hardcode them. Components may import only these two, because the others output CSS.
-- The mobile breakpoint is `max-width: 600px`.
+- The mobile breakpoint is `max-width: 600px`. Study mode also has a layout for a phone held sideways (`max-height: 500px`).
 - Component styles over 2 kB trigger a build warning, and over 4 kB fail the production build.
 - Group colors are `pink`, `green`, `yellow`, `blue`. A new one must be added to `color.type.ts`, `collection-group-color.enum.ts` and `$tones` in `color.scss`.
 

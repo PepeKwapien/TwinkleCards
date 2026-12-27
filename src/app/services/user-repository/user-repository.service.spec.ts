@@ -1,5 +1,7 @@
+import { EnvironmentInjector, NgZone } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { doc, Firestore, setDoc } from '@angular/fire/firestore';
-import { filter, firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, map, skip } from 'rxjs';
 import { IUserCollectionGroup } from 'src/app/models/documents/user-collection-group.document';
 import { UserDocument } from 'src/app/models/documents/user.document';
 import { createOfflineFirestore } from 'src/app/testing/offline-firestore';
@@ -12,7 +14,7 @@ describe('UserRepositoryService', () => {
 
     beforeEach(async () => {
         ({ firestore, destroy } = await createOfflineFirestore());
-        service = new UserRepositoryService(firestore);
+        service = new UserRepositoryService(firestore, TestBed.inject(EnvironmentInjector));
         const user = new UserDocument('Owner', null, null, new Date(), new Date(), 'First');
         user.collectionGroups = [
             { name: 'First', color: 'pink', collections: [{ id: 'c1', name: 'Deck' }] },
@@ -35,6 +37,13 @@ describe('UserRepositoryService', () => {
         const user = await firstValueFrom(service.user$.pipe(filter((value): value is UserDocument => value !== undefined)));
         return user.collectionGroups;
     }
+
+    it('delivers changes inside the Angular zone, so that the screen updates', async () => {
+        const isInZone = firstValueFrom(service.user$.pipe(skip(1), filter(Boolean), map(() => NgZone.isInAngularZone())));
+        await reload();
+
+        expect(await isInZone).toBeTrue();
+    });
 
     it('adds, edits and deletes a group', async () => {
         service.createCollectionGroup('u1', { name: 'Third', color: 'green' });

@@ -1,5 +1,7 @@
+import { EnvironmentInjector, NgZone } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { doc, Firestore, setDoc } from '@angular/fire/firestore';
-import { filter, firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, map, skip } from 'rxjs';
 import { CollectionDocument } from 'src/app/models/documents/collection.document';
 import { IBaseFlashcard } from 'src/app/models/documents/flashcards/base-flashcard.interface';
 import { createDefinitionFlashcard, createTranslationFlashcard, OWNER_ID } from 'src/app/testing/firebase-fakes';
@@ -14,7 +16,7 @@ describe('CollectionRepositoryService', () => {
 
     beforeEach(async () => {
         ({ firestore, destroy } = await createOfflineFirestore());
-        service = new CollectionRepositoryService(firestore);
+        service = new CollectionRepositoryService(firestore, TestBed.inject(EnvironmentInjector));
     });
 
     afterEach(async () => {
@@ -36,6 +38,13 @@ describe('CollectionRepositoryService', () => {
         service.setupCollectionChangesListener('c1');
         await collectionWhen(() => true);
     }
+
+    it('delivers changes inside the Angular zone, so that the screen updates', async () => {
+        const isInZone = firstValueFrom(service.collection$.pipe(skip(1), map(() => NgZone.isInAngularZone())));
+        await store('definition', []);
+
+        expect(await isInZone).toBeTrue();
+    });
 
     it('adds and deletes a flashcard', async () => {
         const [first, second] = [createDefinitionFlashcard('1'), createDefinitionFlashcard('2')];

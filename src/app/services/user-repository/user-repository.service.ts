@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { EnvironmentInjector, Injectable, OnDestroy, runInInjectionContext } from '@angular/core';
 import {
     Firestore,
     Unsubscribe,
@@ -34,7 +34,7 @@ export class UserRepositoryService implements OnDestroy {
             : [];
     }
 
-    constructor(private _firestore: Firestore) {
+    constructor(private _firestore: Firestore, private _injector: EnvironmentInjector) {
         this._userSubject = new BehaviorSubject<UserDocument | undefined>(undefined);
     }
 
@@ -45,7 +45,11 @@ export class UserRepositoryService implements OnDestroy {
     }
 
     public async readUser(userId: string): Promise<UserDocument | undefined> {
-        return (await getDoc(doc(this._firestore, this._collectionName, userId))).data() as UserDocument | undefined;
+        const document = await runInInjectionContext(this._injector, () =>
+            getDoc(doc(this._firestore, this._collectionName, userId))
+        );
+
+        return document.data() as UserDocument | undefined;
     }
 
     public async readUsername(userId: string): Promise<string | null | undefined> {
@@ -61,8 +65,11 @@ export class UserRepositoryService implements OnDestroy {
     }
 
     public setupUserChanges(userId: string): void {
-        this._userChangesUnsubscribe = onSnapshot(doc(this._firestore, this._collectionName, userId), (document) =>
-            this._userSubject.next(document.data() as UserDocument)
+        // Without the injection context, changes can arrive outside the Angular zone and the screen does not update
+        this._userChangesUnsubscribe = runInInjectionContext(this._injector, () =>
+            onSnapshot(doc(this._firestore, this._collectionName, userId), (document) =>
+                this._userSubject.next(document.data() as UserDocument)
+            )
         );
     }
 

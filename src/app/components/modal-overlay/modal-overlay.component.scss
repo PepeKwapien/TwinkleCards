@@ -41,3 +41,9 @@
     gap: 0.75rem;
     margin-top: 1.75rem;
 }
+
+@media (max-height: 500px) {
+    .modal-overlay-container {
+        padding-block: 0.75rem;
+    }
+}

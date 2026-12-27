@@ -27,6 +27,7 @@
 
 .logo-container {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 0.4rem;
 }
@@ -49,6 +50,11 @@
     &:hover img {
         transform: rotate(-10deg) scale(1.08);
     }
+}
+
+// Shrinks on narrow screens, where a long username is cut short
+app-auth {
+    min-width: 0;
 }
 
 .icon-button {

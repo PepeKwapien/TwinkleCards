@@ -87,3 +87,38 @@
         height: 1.3rem;
     }
 }
+
+// A phone held sideways: the controls move next to the card, so that everything fits without scrolling
+@media (max-height: 500px) and (min-width: 500px) {
+    :host {
+        grid-template: auto auto 1fr / 1fr auto;
+        gap: 0.75rem 1.25rem;
+    }
+
+    .study-progress {
+        grid-column: 1 / -1;
+    }
+
+    .study-stage {
+        grid-row: 2 / -1;
+    }
+
+    .flashcard-large {
+        min-height: clamp(10rem, 100svh - 5.5rem, 18rem);
+    }
+
+    .study-controls {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+        width: 9rem;
+
+        .button {
+            order: -1;
+        }
+    }
+
+    .study-learned {
+        align-self: start;
+    }
+}

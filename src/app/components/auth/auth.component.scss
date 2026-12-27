@@ -11,6 +11,10 @@
     display: flex;
     align-items: center;
     gap: 0.15rem;
+
+    app-dropdown-menu {
+        min-width: 0;
+    }
 }
 
 .username-button {

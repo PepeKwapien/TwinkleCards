@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { EnvironmentInjector, Injectable, OnDestroy, runInInjectionContext } from '@angular/core';
 import {
     Firestore,
     Unsubscribe,
@@ -31,7 +31,7 @@ export class CollectionRepositoryService implements OnDestroy {
         return this._collectionSubject;
     }
 
-    constructor(private _firestore: Firestore) {
+    constructor(private _firestore: Firestore, private _injector: EnvironmentInjector) {
         this._collectionSubject = new BehaviorSubject<CollectionDocument | undefined>(undefined);
     }
 
@@ -47,8 +47,11 @@ export class CollectionRepositoryService implements OnDestroy {
     }
 
     public setupCollectionChangesListener(collectionId: string): void {
-        this._collectionChangesUnsubscribe = onSnapshot(doc(this._firestore, this._collectionName, collectionId), (document) =>
-            this._collectionSubject.next(document.data() as CollectionDocument)
+        // Without the injection context, changes can arrive outside the Angular zone and the screen does not update
+        this._collectionChangesUnsubscribe = runInInjectionContext(this._injector, () =>
+            onSnapshot(doc(this._firestore, this._collectionName, collectionId), (document) =>
+                this._collectionSubject.next(document.data() as CollectionDocument)
+            )
         );
     }
 
@@ -60,7 +63,11 @@ export class CollectionRepositoryService implements OnDestroy {
     }
 
     public async readCollection(collectionId: string): Promise<CollectionDocument | undefined> {
-        return (await getDoc(doc(this._firestore, this._collectionName, collectionId))).data() as CollectionDocument | undefined;
+        const document = await runInInjectionContext(this._injector, () =>
+            getDoc(doc(this._firestore, this._collectionName, collectionId))
+        );
+
+        return document.data() as CollectionDocument | undefined;
     }
 
     public async updateCollection(collectionId: string, collectionInputs: CollectionInputs): Promise<void> {
